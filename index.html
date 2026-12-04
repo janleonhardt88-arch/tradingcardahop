@@ -197,6 +197,7 @@ nav button.ping::after{content:"";position:absolute;top:6px;right:26%;width:9px;
 .pile{position:absolute;inset:0;animation:rise .35s both}
 .hint{font:700 12px/1.3 var(--mono);color:var(--mute);text-align:center;min-height:32px}
 .hint b{color:var(--sticker)}
+.x5{position:absolute;right:-14px;top:-14px;background:#ffd42e;color:#1b1b1b;font:700 22px/1 "Bagel Fat One",sans-serif;padding:8px 12px;border-radius:999px;border:3px solid #1b1b1b;rotate:10deg;z-index:3}
 .sumrow{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;width:100%}
 #toast{position:absolute;left:16px;right:16px;bottom:78px;z-index:40;display:flex;flex-direction:column;gap:6px;pointer-events:none;align-items:center}
 #toast div{background:var(--paper);color:var(--ink);font-weight:800;font-size:13px;padding:9px 13px;border-radius:8px;box-shadow:0 3px 0 rgba(0,0,0,.4);animation:rise .2s both;text-align:center}
@@ -254,11 +255,14 @@ const RB={C:.12,U:.45,R:2.4,H:13,S:55};
 const RN={C:"Common",U:"Uncommon",R:"Rare",H:"Holo",S:"Secret"};
 const RS={C:"●",U:"◆",R:"★",H:"★★",S:"✦"};
 const CARDS={},BYSET={};
-(()=>{const used=new Set();
+const FORMS={fox:["fox","vixen","jackal","dhole"],wing:["wing","swift","kite","roc"],maw:["maw","gulp","chomp","gorge"],hound:["hound","mutt","mastiff","wolf"],moth:["moth","flutter","luna","silkwing"],drake:["drake","wyvern","dragon","hatchling"],newt:["newt","gecko","skink","axol"],ram:["ram","ewe","wool","bighorn"],toad:["toad","frog","croak","bullfrog"],lynx:["lynx","puma","ocelot","sabre"],crab:["crab","claw","pincer","lobster"],owl:["owl","hoot","strix","tawny"],stag:["stag","elk","antler","fawn"],wyrm:["wyrm","serpent","coil","naga"],pup:["pup","runt","scamp","pooch"],shrike:["shrike","jay","crest","raven"],mole:["mole","digger","burrow","vole"],beetle:["beetle","scarab","weevil","bug"],hare:["hare","bun","jackrabbit","leveret"],eel:["eel","lamprey","moray","loach"],bat:["bat","fang","noctule","flit"],snail:["snail","slug","whorl","helix"],shell:["shell","turtle","tortoise","terrapin"],squid:["squid","kraken","cuttle","octo"],fin:["fin","pike","guppy","shark"],spider:["spider","weaver","widow","recluse"],bee:["bee","wasp","hornet","drone"],cap:["cap","shroom","spore","morel"],golem:["golem","boulder","crag","titan"],wisp:["wisp","ghost","specter","haunt"],bloom:["bloom","petal","blossom","lily"],cub:["cub","bear","grizzly","ursa"],boar:["boar","tusk","hog","razorback"],ray:["ray","manta","skate","glider"],kit:["kit","cat","tabby","mouser"],mantis:["mantis","scythe","reaper","locust"]};
+(()=>{const q=mulberry(9173),shuf=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(q()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a},co=(p,f)=>shuf(p.map(x=>[x,f]));
+ const a1=co(SUF,1),b1=co(SUF2,1),rest=shuf([...a1.slice(4),...b1.slice(8),...co(ALLSUF,2),...co(ALLSUF,3)]);
+ const per={kc:[...co(SUF,0),...a1.slice(0,4)],gh:[...co(SUF2,0),...b1.slice(0,8)]};["sf","op","nw","fh"].forEach((k,i)=>per[k]=rest.slice(i*24,i*24+24));
  SETS.forEach((s,si)=>{const r=mulberry(hash(s.k)*7+1);BYSET[s.k]=[];
-  [..."CCCCCCCCCCUUUUUUURRRRHHS"].forEach((ra,i)=>{const el=ELS[(i+si)%5];let name;
-   let suf;do{const a=pick(el.pre,r);suf=pick(s.pool,r);name=a+suf}while(used.has(name));used.add(name);
-   const c={suf,k:s.k+(i+1),set:s,no:i+1,r:ra,el,name,base:RB[ra]*s.mult*(.6+r()*1.2),pow:10+Math.floor(r()*9)*10+{C:0,U:20,R:50,H:90,S:140}[ra]};
+  const list=per[s.k].map(x=>[x,x[1]+q()*1.4]).sort((a,b)=>a[1]-b[1]).map(x=>x[0]);
+  [..."CCCCCCCCCCUUUUUUURRRRHHS"].forEach((ra,i)=>{const el=ELS[(i+si)%5],[suf,form]=list[i],w=FORMS[suf][form],name=pick(el.pre,r)+w;
+   const c={suf,form,k:s.k+(i+1),set:s,no:i+1,r:ra,el,name,base:RB[ra]*s.mult*(.6+r()*1.2),pow:10+Math.floor(r()*9)*10+{C:0,U:20,R:50,H:90,S:140}[ra]};
    CARDS[c.k]=c;BYSET[s.k].push(c)})})})();
 const NCARDS=Object.keys(CARDS).length;
 const GF={10:3,9:1.6,8:1.1,7:.85,6:.7,5:.55,4:.4,3:.3,2:.25,1:.2};
@@ -361,8 +365,8 @@ const ACC={
  grove:`<path d="M0 0v-6" stroke="#2c6b2a" stroke-width="1.5"/><path d="M0-6q-8-1-8-8q7 0 8 8zM0-6q8-1 8-8q-7 0-8 8z" fill="#6fd05a" stroke="#2c6b2a" stroke-width="1"/>`,
  volt:`<path d="M2-14l-6 8h4l-2 6 7-9h-4z" fill="#ffe14a" stroke="#a87a00" stroke-width="1"/>`,
  shade:`<path d="M-5-3a6 6 0 1 0 10-6a7.5 7.5 0 0 1-10 6z" fill="#cdb6ff" stroke="#4a2a8a" stroke-width="1"/>`};
-function art(c){const r=mulberry(hash(c.k+"art")),h=c.el.h+(r()-.5)*40,h2=h+pick([0,35,-35,150,180],r);
-  const body=`hsl(${h} 68% 54%)`,dk=`hsl(${h} 60% 20%)`,lt=`hsl(${h2} 85% 82%)`,mid=`hsl(${h} 60% 40%)`,horn="#f1e3bd",bk="#f0a030";
+function art(c){const r=mulberry(hash(c.k+"art")),F=c.form||0,h=c.el.h+(r()-.5)*30+[0,-26,26,52][F],h2=h+pick([0,35,-35,150,180],r);
+  const body=`hsl(${h} ${[68,58,82,74][F]}% ${[54,40,68,50][F]}%)`,dk=`hsl(${h} 60% ${F===1?13:20}%)`,lt=F===3?"#ffe9a8":`hsl(${h2} 85% 82%)`,mid=`hsl(${h} 60% ${[40,28,52,36][F]}%)`,horn="#f1e3bd",bk="#f0a030";
   const St=`stroke="${dk}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"`,B=`fill="${body}" ${St}`,Lt=`fill="${lt}" ${St}`,Md=`fill="${mid}" ${St}`,N=`fill="none" ${St}`;
   const M=s=>s+`<g transform="translate(100 0) scale(-1 1)">${s}</g>`;
   const ew=c.el.k==="shade"?"#fff6a8":"#fff";
@@ -416,8 +420,15 @@ function art(c){const r=mulberry(hash(c.k+"art")),h=c.el.h+(r()-.5)*40,h2=h+pick
   default:g=M(`<ellipse cx="26" cy="66" rx="9" ry="6" ${Md}/>`)+`<ellipse cx="50" cy="56" rx="27" ry="17" ${B}/><ellipse cx="50" cy="65" rx="16" ry="7" fill="${lt}"/>`+spots(6,28,44,44,9)+M(`<circle cx="37" cy="39" r="9" ${B}/>`)+E2(38,5.2,13)+`<path d="M29 55Q50 66 71 55" ${N}/>`+M(`<path d="M36 70l-5 4M36 70l0 5M36 70l5 4" ${N}/>`);top=[50,41]}
   let o=`<svg viewBox="0 0 100 84" preserveAspectRatio="xMidYMid slice">`+BG[c.el.k](r);
   if("HS".includes(c.r))for(let i=0;i<10;i++){const a=i/10*6.283,b=a+.22;o+=`<path d="M50 46L${(50+Math.cos(a)*90).toFixed(0)} ${(46+Math.sin(a)*90).toFixed(0)}L${(50+Math.cos(b)*90).toFixed(0)} ${(46+Math.sin(b)*90).toFixed(0)}Z" fill="${c.r==="S"?"#ffd42e":"#fff"}" opacity=".4"/>`}
-  const sc={C:.86,U:.92,R:1,H:1.04,S:1.08}[c.r],fl=r()<.5?-1:1;
-  return o+`<ellipse cx="50" cy="77" rx="26" ry="4" fill="#000" opacity=".22"/><g transform="translate(50 48) scale(${fl*sc} ${sc}) translate(-50 -48)">${g}<g transform="translate(${top[0]} ${top[1]})">${ACC[c.el.k]}</g></g></svg>`}
+  const sc={C:.86,U:.92,R:1,H:1.04,S:1.08}[c.r],fl=r()<.5?-1:1;let back="",front="";
+  if(F===1){for(let i=0;i<7;i++){const a=(-165+i*25)*Math.PI/180,x=50+Math.cos(a)*24,y=54+Math.sin(a)*22,L=13+(i%2)*5;back+=`<path d="M${(x-Math.sin(a)*5).toFixed(1)} ${(y+Math.cos(a)*5).toFixed(1)}L${(x+Math.cos(a)*L).toFixed(1)} ${(y+Math.sin(a)*L).toFixed(1)}L${(x+Math.sin(a)*5).toFixed(1)} ${(y-Math.cos(a)*5).toFixed(1)}Z" ${Md}/>`}
+    const hn=`<path d="M-4 3Q-15 0-13-15Q-8-7-1-3Z" fill="${horn}" ${St}/>`;front=`<g transform="translate(${top[0]} ${top[1]})">${hn}<g transform="scale(-1 1)">${hn}</g></g>`}
+  else if(F===2){let d="";for(let i=0;i<24;i++){const a=i/24*6.283,q=i%2?31:41+r()*5;d+=(i?"L":"M")+(50+Math.cos(a)*q).toFixed(1)+" "+(48+Math.sin(a)*q*.92).toFixed(1)}
+    back=`<path d="${d}Z" fill="hsl(${h2} 95% 78%)" opacity=".6"/><circle cx="50" cy="48" r="29" fill="#fff" opacity=".35"/>`;
+    for(let i=0;i<3;i++){const a=r()*6.283+i*2.1,x=(50+Math.cos(a)*34).toFixed(1),y=(46+Math.sin(a)*28).toFixed(1);front+=`<circle cx="${x}" cy="${y}" r="4.200" fill="hsl(${h2} 95% 80%)" ${St}/><circle cx="${x-1.2}" cy="${y-1.2}" r="1.200" fill="#fff"/>`}}
+  else if(F===3){back=M(`<path d="M44 46Q32 8 5 12Q12 20 8 28Q16 28 13 38Q21 38 20 48Q30 46 40 56Z" fill="#fff6dc" ${St}/><path d="M40 46Q28 26 12 22M38 50Q28 38 16 36" fill="none" stroke="${dk}" stroke-width="1" opacity=".5"/>`);
+    front=`<g transform="translate(${top[0]} ${top[1]})"><path d="M-9 3l-2-11 5.500 5L0-11l5.500 8 5.500-5-2 11z" fill="#ffd42e" stroke="#8a6200" stroke-width="1.500" stroke-linejoin="round"/><circle cx="0" cy="-1" r="1.600" fill="#e23d8f"/></g>`}
+  return o+`<ellipse cx="50" cy="77" rx="26" ry="4" fill="#000" opacity=".22"/><g transform="translate(50 48) scale(${fl*sc} ${sc}) translate(-50 -48)">${back}${g}${front}<g transform="translate(${top[0]} ${top[1]-(F===3?9:0)})${F===3?" scale(.7)":""}">${ACC[c.el.k]}</g></g></svg>`}
 const artCache={};
 function cardH(c,it){const w=it&&!it.g?(it.cond<5?" w2":it.cond<7?" w1":""):"";
   const inner=`<span class="card r-${c.r}${w}" style="--h:${c.el.h}"><span class="in"><span class="c-top"><span class="c-name">${c.name}</span><span class="c-pow">${c.pow}</span></span><span class="c-art">${artCache[c.k]||(artCache[c.k]=art(c))}</span><span class="c-line">${c.el.n} · ${RN[c.r]}</span><span class="c-foot"><span>${c.set.k.toUpperCase()} ${String(c.no).padStart(2,"0")}/24</span><span>${RS[c.r]}</span></span></span></span>`;
@@ -565,7 +576,7 @@ VIEW.packs=()=>`<h2>Sealed product</h2><p class="sub">Sell them sealed for a sur
    const lock=!unlocked().includes(s),n=S.packs[s.k],cap=allocLeft(s);
    return`<div class="panel"><div class="row" style="align-items:flex-start">${pkH(s,lock?"lock":"")}<div class="grow" style="display:flex;flex-direction:column;gap:8px"><div><b>${s.n}</b> <span class="tag">${fmt(s.cost)}</span><div class="sub">${lock?"Ships at shop level "+s.lvl+", or on its street date, day "+s.rel+".":`You have <b class="num">${n}</b> · sells sealed at ${fmt(retail(s))}${cap<99?" · release allocation: "+cap+" left today":""}`}</div></div>
     ${lock?"":`<div class="row wrap"><button class="btn sm" data-a="buy" data-s="${s.k}" data-n="1" ${S.cash<s.cost||cap<1?"disabled":""}>Buy 1</button><button class="btn sm" data-a="buy" data-s="${s.k}" data-n="10" ${S.cash<s.cost*9||cap<10?"disabled":""}>Box of 10 · ${fmt(s.cost*9)}</button></div>
-    <button class="btn hot" data-a="rip" data-s="${s.k}" ${n?"":"disabled"}>Rip a pack</button>
+    <button class="btn hot" data-a="rip" data-s="${s.k}" ${n?"":"disabled"}>Rip a pack</button>${n>=5?`<button class="btn" data-a="rip" data-s="${s.k}" data-n="5">Rip 5</button>`:""}
     <button class="chip ${S.sell[s.k]?"on":""}" data-a="sell" data-s="${s.k}" style="align-self:flex-start">${S.sell[s.k]?"On the counter for sale":"Held back from customers"}</button>`}</div></div></div>`}).join("")}
   <button class="btn ghost" data-a="binder">Open the binder (${Object.keys(S.seen).length}/${NCARDS} found)</button>`;
 VIEW.stock=()=>{const cs=inSt("case"),bx=inSt("box").sort((a,b)=>val(b)-val(a)),bk=inSt("bulk");
@@ -656,18 +667,18 @@ A.tsched=d=>{const t=TIERS.find(t=>t.k===d.k),best=unlocked().sort((a,b)=>S.pack
 A.tcancel=()=>{if(!S.tour||running)return;S.tourNext=0;S.packs[S.tour.s]+=S.tour.n;S.tour=null;save();render()};
 
 /* ---------- pack ripping ---------- */
-A.rip=d=>{if(!S.packs[d.s])return;rip={s:d.s,stage:"sealed"};renderRip()};
+A.rip=d=>{const n=+d.n||1;if((S.packs[d.s]||0)<n)return;rip={s:d.s,n,stage:"sealed"};renderRip()};
 A.ripx=()=>{rip=null;$("#rip").classList.remove("on");render(1)};
 function renderRip(){const el=$("#rip"),s=SETBY[rip.s];el.className="ov on";
   let h=`<button class="x" data-a="ripx" aria-label="Close">✕</button>`;
-  if(rip.stage==="sealed")h+=`<div class="stage"><button class="bigpk" data-a="tear" style="--c:${s.col}"><span class="lid"></span>${pkH(s)}</button></div><div class="hint"><b>Tap the pack to tear it open</b><br>${S.packs[rip.s]} ${s.n} left</div>`;
-  else if(rip.stage==="cards")h+=`<div class="rays"></div><div class="stage"><button class="pile" data-a="flip" aria-label="Flip next card">${rip.cards.map(([it],i)=>`<span class="pc${i===4?" slow":""}" style="z-index:${9-i};translate:${i*1.5}px ${-i*2}px"><span class="fl"><span class="b">${backH}</span><span class="f">${cardH(CARDS[it.k],it)}</span></span></span>`).join("")}</button></div><div class="hint" id="rh"><b>Tap to flip</b></div>`;
-  else{const tv=rip.cards.reduce((a,[i])=>a+val(i),0);S.best=Math.max(S.best||0,tv);
-    h+=`<h2>${tv>s.cost*4?"Huge pack!":tv>s.cost*1.5?"Solid pack":"Bulk city"}</h2><div class="sumrow">${rip.cards.map(([i,n])=>`<div class="cell">${n?'<span class="new">NEW</span>':""}${cardH(CARDS[i.k],i)}<span class="cap">${fmt(val(i))}</span></div>`).join("")}</div>
-    <div class="hint">Pack value <span class="tag ${tv>s.cost?"hot":""}" style="font-size:15px">${fmt(tv)}</span><br>Cards are in the backroom.</div>
-    <div class="row" style="width:100%"><button class="btn hot grow" data-a="rip" data-s="${rip.s}" ${S.packs[rip.s]?"":"disabled"}>Rip another (${S.packs[rip.s]})</button><button class="btn ghost" data-a="ripx">Done</button></div>`}
+  if(rip.stage==="sealed")h+=`<div class="stage"><button class="bigpk" data-a="tear" style="--c:${s.col}"><span class="lid"></span>${pkH(s)}${rip.n>1?`<span class="x5">×${rip.n}</span>`:""}</button></div><div class="hint"><b>${rip.n>1?`Tap to tear open all ${rip.n}`:"Tap the pack to tear it open"}</b><br>${S.packs[rip.s]} ${s.n} left</div>`;
+  else if(rip.stage==="cards")h+=`<div class="rays"></div><div class="stage"><button class="pile" data-a="flip" aria-label="Flip next card">${rip.cards.map(([it],i)=>`<span class="pc${i===4?" slow":""}" style="z-index:${9-i};translate:${i*1.5}px ${-i*2}px"><span class="fl"><span class="b">${backH}</span><span class="f">${cardH(CARDS[it.k],it)}</span></span></span>`).join("")}</button></div><div class="hint" id="rh">${rip.n>1?`${rip.rest.length} commons and uncommons sorted away.<br><b>Tap to flip your ${rip.n} rare slots</b>`:"<b>Tap to flip</b>"}</div>`;
+  else{const m=rip.n>1,rest=rip.rest||[],rv=rest.reduce((a,[i])=>a+val(i),0),tv=rip.cards.reduce((a,[i])=>a+val(i),0)+rv,pc=s.cost*rip.n,nn=rest.filter(x=>x[1]).length;if(!m)S.best=Math.max(S.best||0,tv);
+    h+=`<h2>${tv>pc*4?(m?"Huge haul!":"Huge pack!"):tv>pc*1.5?(m?"Solid haul":"Solid pack"):"Bulk city"}</h2><div class="sumrow">${rip.cards.map(([i,n])=>`<div class="cell">${n?'<span class="new">NEW</span>':""}${cardH(CARDS[i.k],i)}<span class="cap">${fmt(val(i))}</span></div>`).join("")}</div>
+    <div class="hint">${m?`+ ${rest.length} more cards worth ${fmt(rv)}${nn?` · ${nn} new`:""}<br>${rip.n} packs, total`:"Pack value"} <span class="tag ${tv>pc?"hot":""}" style="font-size:15px">${fmt(tv)}</span><br>Cards are in the backroom.</div>
+    <div class="row" style="width:100%">${m&&S.packs[rip.s]>=rip.n?`<button class="btn hot grow" data-a="rip" data-s="${rip.s}" data-n="${rip.n}">Rip ${rip.n} more (${S.packs[rip.s]})</button>`:`<button class="btn hot grow" data-a="rip" data-s="${rip.s}" ${S.packs[rip.s]?"":"disabled"}>Rip another (${S.packs[rip.s]})</button>`}<button class="btn ghost" data-a="ripx">Done</button></div>`}
   el.innerHTML=h}
-A.tear=()=>{if(!rip||rip.stage!=="sealed")return;rip.stage="tearing";S.packs[rip.s]--;rip.cards=rollPack(rip.s);rip.i=-1;save();
+A.tear=()=>{if(!rip||rip.stage!=="sealed")return;rip.stage="tearing";S.packs[rip.s]-=rip.n;if(rip.n>1){const ps=Array.from({length:rip.n},()=>rollPack(rip.s)),o="CURHS";rip.rest=ps.flatMap(p=>p.slice(0,4));rip.cards=ps.map(p=>p[4]).sort((a,b)=>o.indexOf(CARDS[a[0].k].r)-o.indexOf(CARDS[b[0].k].r)||val(a[0])-val(b[0]))}else rip.cards=rollPack(rip.s);rip.i=-1;save();
   const p=$("#rip .bigpk");p.classList.add("shake");snd("tear");buzz(30);
   setTimeout(()=>p.classList.add("torn"),380);setTimeout(()=>{if(rip&&rip.stage==="tearing"){rip.stage="cards";renderRip()}},1300)};
 function reveal(i,els,hint){const R=$("#rip"),[it,isNew]=rip.cards[i],c=CARDS[it.k];rip.i=i;els[i].classList.add("up");
@@ -686,7 +697,7 @@ A.flip=()=>{if(!rip||rip.stage!=="cards")return;const R=$("#rip"),els=[...docume
   if(rip.i>=4){els[4].classList.add("gone");rip.stage="wait";return setTimeout(()=>{if(rip){rip.stage="done";renderRip()}},350)}
   if(rip.i>=0)els[rip.i].classList.add("gone");
   if(rip.i===3){
-    if(!rip.teased){rip.teased=1;R.classList.add("last");hint.innerHTML="<b>Last card. The rare slot.</b><br>Tap when you dare…";snd("tick");return}
+    if(!rip.teased){rip.teased=1;R.classList.add("last");hint.innerHTML=(rip.n>1?"<b>Last one. Your best pull.</b>":"<b>Last card. The rare slot.</b>")+"<br>Tap when you dare…";snd("tick");return}
     rip.stage="charge";els[4].classList.add("charge");hint.innerHTML="<b>…</b>";snd("drum");buzz([20,160,20,130,20,100,20,70,20,50,20,30,20,20,20]);
     return setTimeout(()=>{if(!rip)return;rip.stage="cards";els[4].classList.remove("charge");reveal(4,els,hint)},1550)}
   reveal(rip.i+1,els,hint)};
