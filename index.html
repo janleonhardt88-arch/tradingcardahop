@@ -226,7 +226,7 @@ nav button.ping::after{content:"";position:absolute;top:6px;right:26%;width:9px;
 const $=s=>document.querySelector(s);
 const rnd=(a=1,b)=>b===undefined?Math.random()*a:a+Math.random()*(b-a);
 const pick=(a,r=Math.random)=>a[Math.floor(r()*a.length)];
-const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+let SPD=1;const sleep=ms=>new Promise(r=>setTimeout(r,ms*SPD));
 function mulberry(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 function hash(s){let h=2166136261;for(const c of s)h=Math.imul(h^c.charCodeAt(0),16777619);return h>>>0}
 const fmt=v=>(v<0?"-":"")+"$"+(Math.abs(v)>=100?Math.round(Math.abs(v)).toLocaleString("en-US"):Math.abs(v).toFixed(2));
@@ -240,66 +240,90 @@ const ELS=[
  {k:"volt",n:"Volt",h:46,pre:["Spark","Arc","Static","Flux","Jolt","Amp","Zap","Ohm"]},
  {k:"shade",n:"Shade",h:278,pre:["Gloom","Dusk","Murk","Hex","Wraith","Umbra","Soot","Veil"]}];
 const SUF=["fox","wing","maw","hound","moth","drake","newt","ram","toad","lynx","crab","owl","stag","wyrm","pup","shrike","mole","beetle","hare","eel"];
+const SUF2=["bat","snail","shell","squid","fin","spider","bee","cap","golem","wisp","bloom","cub","boar","ray","kit","mantis"],ALLSUF=[...SUF,...SUF2];
 const SETS=[
- {k:"kc",n:"Kindle Coast",cost:4,retail:6,mult:1,lvl:1,col:"#f0641e"},
- {k:"gh",n:"Gloom Harbor",cost:8,retail:12,mult:2.2,lvl:3,col:"#6d4fe0"},
- {k:"sf",n:"Sky Forge",cost:16,retail:24,mult:4.5,lvl:5,col:"#1aa3b8"},
- {k:"op",n:"Old Print",mult:7,vintage:true,col:"#b8901c"}];
+ {k:"kc",n:"Kindle Coast",cost:5,retail:7,mult:1,lvl:1,rel:1,col:"#f0641e",pool:SUF},
+ {k:"gh",n:"Gloom Harbor",cost:10,retail:14,mult:2.2,lvl:3,rel:8,col:"#6d4fe0",pool:SUF2},
+ {k:"sf",n:"Sky Forge",cost:20,retail:27,mult:4.5,lvl:5,rel:18,col:"#1aa3b8",pool:ALLSUF},
+ {k:"op",n:"Old Print",mult:7,vintage:true,col:"#b8901c",pool:ALLSUF},
+ {k:"nw",n:"Neon Wilds",cost:36,retail:48,mult:8,lvl:7,rel:30,col:"#e23d8f",pool:ALLSUF},
+ {k:"fh",n:"Frost Hollow",cost:64,retail:84,mult:14,lvl:9,rel:44,col:"#5d7fd6",pool:ALLSUF}];
 const SETBY=Object.fromEntries(SETS.map(s=>[s.k,s]));
-const RB={C:.12,U:.45,R:2.8,H:13,S:55};
+const BAL={rent0:10,rent1:6,wlo:.7,whi:1.25,fake:.14,hitH:.15,hitS:.02};
+const RB={C:.12,U:.45,R:2.4,H:13,S:55};
 const RN={C:"Common",U:"Uncommon",R:"Rare",H:"Holo",S:"Secret"};
 const RS={C:"●",U:"◆",R:"★",H:"★★",S:"✦"};
 const CARDS={},BYSET={};
 (()=>{const used=new Set();
  SETS.forEach((s,si)=>{const r=mulberry(hash(s.k)*7+1);BYSET[s.k]=[];
   [..."CCCCCCCCCCUUUUUUURRRRHHS"].forEach((ra,i)=>{const el=ELS[(i+si)%5];let name;
-   let suf;do{const a=pick(el.pre,r);suf=pick(SUF,r);name=a+suf}while(used.has(name));used.add(name);
+   let suf;do{const a=pick(el.pre,r);suf=pick(s.pool,r);name=a+suf}while(used.has(name));used.add(name);
    const c={suf,k:s.k+(i+1),set:s,no:i+1,r:ra,el,name,base:RB[ra]*s.mult*(.6+r()*1.2),pow:10+Math.floor(r()*9)*10+{C:0,U:20,R:50,H:90,S:140}[ra]};
    CARDS[c.k]=c;BYSET[s.k].push(c)})})})();
-const GF={10:3.5,9:1.8,8:1.2,7:.9,6:.7,5:.55,4:.4,3:.3,2:.25,1:.2};
+const NCARDS=Object.keys(CARDS).length;
+const GF={10:3,9:1.6,8:1.1,7:.85,6:.7,5:.55,4:.4,3:.3,2:.25,1:.2};
 const GN={10:"GEM MINT",9:"MINT",8:"NM-MT",7:"NEAR MINT",6:"EX-MT",5:"EXCELLENT",4:"VG-EX",3:"VERY GOOD",2:"GOOD",1:"POOR"};
 const rawF=c=>c>=7?1:c>=5?.65:.35;
 const brk=c=>c>=7?"Near Mint":c>=5?"Lightly Played":"Played";
 const brkS=c=>c>=7?"NM":c>=5?"LP":"PL";
 const TIERS=[
- {k:"locals",n:"Friday Locals",players:8,packs:4,fee:5,cust:5,xp:25,lvl:1},
- {k:"champ",n:"Store Championship",players:16,packs:12,fee:10,cust:10,xp:80,lvl:3},
- {k:"regional",n:"Regional Open",players:32,packs:30,fee:20,cust:18,xp:240,lvl:5}];
+ {k:"locals",n:"Friday Locals",players:8,packs:4,fee:5,cust:5,xp:15,lvl:1,cd:2},
+ {k:"champ",n:"Store Championship",players:16,packs:12,fee:10,cust:10,xp:50,lvl:3,cd:3},
+ {k:"regional",n:"Regional Open",players:32,packs:30,fee:20,cust:18,xp:150,lvl:5,cd:5}];
 const UPG={case:{n:"Bigger display case",d:"+4 case slots",c:150},loupe:{n:"Better grading loupe",d:"+2 gradings a day",c:120},sign:{n:"Street signage",d:"+2 customers a day",c:200}};
 const LOCS=[
  {k:"alley",n:"Back-alley unit",d:"Cheap and quiet. Only people who know, know.",cost:0,rent:0,cust:0,wtp:1,pk:.27,lvl:1},
- {k:"high",n:"High Street",d:"Steady walk-ins and a proper shop window.",cost:500,rent:28,cust:5,wtp:1.06,pk:.3,lvl:2},
+ {k:"high",n:"High Street",d:"Steady walk-ins and a proper shop window.",cost:400,rent:28,cust:5,wtp:1.06,pk:.3,lvl:2},
  {k:"campus",n:"University Quarter",d:"Competitive players who want singles and pay for them.",cost:1400,rent:55,cust:7,wtp:1.14,pk:.18,lvl:3},
  {k:"mall",n:"Riverside Mall",d:"Huge footfall. Mostly kids and parents after sealed packs.",cost:2600,rent:95,cust:13,wtp:1,pk:.45,lvl:4},
  {k:"arcade",n:"Collectors' Arcade",d:"Fewer people, deep pockets. Slabs and chase cards fly.",cost:6000,rent:190,cust:10,wtp:1.38,pk:.12,lvl:6}];
 const loc=()=>LOCS.find(l=>l.k===S.loc)||LOCS[0];
 const demWord=d=>d>=1.35?"Hot":d>=1.1?"Strong":d>=.9?"Steady":d>=.7?"Slow":"Cold";
 function wpick(a,w){let t=0;const ws=a.map(x=>t+=w(x));const r=rnd(t);return a[ws.findIndex(v=>v>=r)]||a[0]}
+const STAFF={clerk:{n:"Counter clerk",d:"Handles haggles, walk-in sellers and loiterers by sensible rules, and the day runs at double speed.",w:22,lvl:2},grader:{n:"Grading tech",d:"+3 gradings a day and spots most counterfeits at the counter.",w:28,lvl:3},buyer:{n:"Collection scout",d:"Finds a fourth collection every morning, already talked down 15%.",w:32,lvl:4}};
+const WX=[{k:"rain",n:"Rain all day",d:"Fewer people out.",c:.7,w:1},{k:"pay",n:"Payday",d:"Wallets are open.",c:1,w:1.15},{k:"hol",n:"School holiday",d:"Kids everywhere, and they want packs.",c:1.25,w:.95,pk:.12},{k:"slow",n:"Dead quiet",d:"Big match on TV tonight.",c:.6,w:1}];
+const THEFT={alley:.14,high:.1,campus:.08,mall:.2,arcade:.04};
+const BEATS={ember:"grove",grove:"volt",volt:"tide",tide:"shade",shade:"ember"};
+const GOALS=[
+ {k:"holo",n:"Pull a holo",r:15,t:()=>S.st.holo>=1},{k:"secret",n:"Pull a secret rare",r:60,t:()=>S.st.secret>=1},
+ {k:"ten",n:"Grade a gem mint 10",r:40,t:()=>S.st.ten>=1},{k:"day10",n:"Sell 10 singles in one day",r:50,t:()=>S.st.bestDay>=10},
+ {k:"k1",n:"Hold $1,000 in cash",r:100,t:()=>S.cash>=1000},{k:"k10",n:"Hold $10,000 in cash",r:500,t:()=>S.cash>=10000},
+ {k:"setkc",n:"Complete Kindle Coast in the binder",r:150,t:()=>BYSET.kc.every(c=>S.seen[c.k])},
+ {k:"wish3",n:"Fill 3 wish-list requests",r:80,t:()=>S.st.wish>=3},{k:"fake",n:"Catch a counterfeit",r:30,t:()=>S.st.fake>=1},
+ {k:"move",n:"Move out of the alley",r:100,t:()=>S.loc!=="alley"},{k:"duel",n:"Win a house-deck match",r:40,t:()=>S.st.duel>=1},
+ {k:"auc",n:"Sell 3 cards at auction",r:60,t:()=>S.st.auc>=3},{k:"champ",n:"Host a Store Championship",r:120,t:()=>S.st.champ>=1},
+ {k:"lvl5",n:"Reach shop level 5",r:200,t:()=>S.lvl>=5},{k:"old",n:"Find an Old Print holo or secret",r:150,t:()=>BYSET.op.some(c=>"HS".includes(c.r)&&S.seen[c.k])},
+ {k:"arcade",n:"Open in the Collectors' Arcade",r:1000,t:()=>S.loc==="arcade"}];
 const NAMES=["Mika","Jonas","Priya","Dez","Lena","Tomo","Farid","Greta","Oskar","Nia","Ravi","Sol","Hanne","Kofi","Juno","Emre","Tilda","Bao","Ines","Marek","Yara","Finn","Zofia","Caleb","Anouk","Dario","Suki","Pavel","Leif","Amara","Otto","Rhea"];
 
 /* ---------- state ---------- */
 const KEY="packrat-save-v1";
 let S,tab="counter",stockTab="case",feed=[],pending=null,running=false,D=null,rip=null,evEl="ember";
 function fresh(){
-  const s={v:1,day:1,cash:80,xp:0,lvl:1,nid:1,packs:{kc:5,gh:0,sf:0},sell:{kc:true,gh:true,sf:true},inv:[],seen:{},mkt:{},upg:{case:0,loupe:0,sign:0},grades:0,deals:[],tour:null,news:null,mute:false,best:0,loc:"alley",dem:{ember:1.32,tide:1.05,grove:.92,volt:1.12,shade:.74},demP:{ember:1.1,tide:1.1,grove:1,volt:1,shade:.9},mktP:{}};
+  const s={v:1,day:1,cash:80,xp:0,lvl:1,nid:1,packs:{kc:5,gh:0,sf:0,nw:0,fh:0},sell:{kc:true,gh:true,sf:true,nw:true,fh:true},inv:[],seen:{},mkt:{},upg:{case:0,loupe:0,sign:0},grades:0,deals:[],tour:null,news:null,mute:false,best:0,loc:"alley",dem:{ember:1.32,tide:1.05,grove:.92,volt:1.12,shade:.74},demP:{ember:1.1,tide:1.1,grove:1,volt:1,shade:.9},mktP:{},staff:{clerk:0,grader:0,buyer:0},wants:[],goals:{},st:{},morn:[],wx:null,music:true,bought:{}};
   S=s;
   ["kc18","kc19","kc12","kc13","kc21","kc2"].forEach((k,i)=>{const[it]=addItem(k,[9,8,8,7,9,6][i]);it.st="case";it.p=priceRound(val(it)*1.1)});
   s.grades=gradeCap();s.deals=[genDeal(),genDeal(),genDeal()];
   s.news={k:"kc22",up:true,pct:34};s.mkt.kc22=1.34;
   return s}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+const st=(k,n=1)=>{S.st[k]=(S.st[k]||0)+n};
+function checkGoals(){GOALS.forEach(g=>{if(!S.goals[g.k]&&g.t()){S.goals[g.k]=1;S.cash=Math.round((S.cash+g.r)*100)/100;toast("Goal done: "+g.n+" · +"+fmt(g.r));snd("holo")}})}
+function save(){checkGoals();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function load(d){let s=d&&d.v?d:null;if(!s){try{s=JSON.parse(localStorage.getItem(KEY))}catch(e){}}
-  if(s&&s.v===1){S=s;S.loc=S.loc||"alley";S.mktP=S.mktP||{};if(!S.dem){S.dem={};S.demP={};ELS.forEach(e=>S.dem[e.k]=S.demP[e.k]=1)}}else fresh()}
-const lvlNeed=l=>Math.round(30*Math.pow(l,1.7));
+  if(s&&s.v===1){S=s;S.staff=S.staff||{clerk:0,grader:0,buyer:0};S.wants=S.wants||[];S.goals=S.goals||{};S.st=S.st||{};S.morn=S.morn||[];S.bought=S.bought||{};if(S.music===undefined)S.music=true;SETS.forEach(x=>{if(!x.vintage){S.packs[x.k]=S.packs[x.k]||0;if(S.sell[x.k]===undefined)S.sell[x.k]=true}});S.loc=S.loc||"alley";S.mktP=S.mktP||{};if(!S.dem){S.dem={};S.demP={};ELS.forEach(e=>S.dem[e.k]=S.demP[e.k]=1)}}else fresh()}
+const lvlNeed=l=>40*l*l;
 const slots=()=>8+4*S.upg.case;
-const gradeCap=()=>2+2*S.upg.loupe;
-const unlocked=()=>SETS.filter(s=>!s.vintage&&s.lvl<=S.lvl);
+const gradeCap=()=>2+2*S.upg.loupe+(S.staff.grader?3:0);
+const unlocked=()=>SETS.filter(s=>!s.vintage&&(s.lvl<=S.lvl||S.day>=s.rel));
+const hype=s=>s.rel>1&&S.day>=s.rel&&S.day<=s.rel+2;
+const retail=s=>Math.round(s.retail*(hype(s)?1.4:1));
+const allocLeft=s=>hype(s)?20-((S.bought.d===S.day&&S.bought[s.k])||0):99;
 const val=it=>CARDS[it.k].base*(S.mkt[it.k]||1)*(it.g?GF[it.cond]:rawF(it.cond));
 const inSt=st=>S.inv.filter(i=>i.st===st);
 function addItem(k,cond){const isNew=!S.seen[k];S.seen[k]=1;const it={id:S.nid++,k,cond,g:0,st:"box",p:0};S.inv.push(it);return[it,isNew]}
 function money(d){S.cash=Math.round((S.cash+d)*100)/100;const c=$(".cash");if(c){c.textContent=fmt(S.cash);c.classList.remove("bump");void c.offsetWidth;c.classList.add("bump")}}
 function gainXp(n){S.xp+=n;while(S.xp>=lvlNeed(S.lvl)){S.xp-=lvlNeed(S.lvl);S.lvl++;
-  const un=SETS.find(s=>s.lvl===S.lvl),t=TIERS.find(t=>t.lvl===S.lvl);
+  const un=SETS.find(s=>s.lvl===S.lvl&&S.day<s.rel),t=TIERS.find(t=>t.lvl===S.lvl);
   toast("Shop level "+S.lvl+"!"+(un?" "+un.n+" packs unlocked.":"")+(t?" "+t.n+" unlocked.":""));snd("holo")}}
 function toast(t){const d=document.createElement("div");d.textContent=t;$("#toast").append(d);setTimeout(()=>d.remove(),2600)}
 
@@ -317,6 +341,11 @@ function snd(k){if(S.mute)return;try{AC=AC||new(window.AudioContext||window.webk
   else if(k==="tick")tone(900,.04,"square",.04);
   else if(k==="drum")[0,.24,.46,.66,.84,1,1.13,1.24,1.33,1.4,1.46,1.51].forEach((t,i)=>{tone(110+i*14,.09,"sine",.2,t);tone(300+i*45,.04,"square",.035,t)});
  }catch(e){}}
+let mNext=0,mStep=0;
+function musicTick(){if(!AC||!S||S.mute||!S.music||AC.state!=="running")return;if(mNext<AC.currentTime)mNext=AC.currentTime+.05;
+  const prog=[[220,262,330],[175,220,262],[262,330,392],[196,247,294]];
+  while(mNext<AC.currentTime+.35){const ch=prog[Math.floor(mStep/8)%4],n=mStep%8,at=mNext-AC.currentTime;
+    tone(ch[[0,1,2,1,0,2,1,2][n]]*2,.24,"triangle",.022,at);if(n%4===0)tone(ch[0]/2,.55,"sine",.05,at);if(n===6&&mStep%16>8)tone(ch[2]*4,.35,"sine",.012,at);mStep++;mNext+=.3}}
 const buzz=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
 
 /* ---------- card rendering ---------- */
@@ -367,6 +396,23 @@ function art(c){const r=mulberry(hash(c.k+"art")),h=c.el.h+(r()-.5)*40,h2=h+pick
   case"newt":g=tube("M50 62Q52 80 68 77",3.5)+M(tube("M41 40l-13-7M41 56l-13 8",3.5)+`<circle cx="27" cy="32" r="3" ${B}/><circle cx="27" cy="65" r="3" ${B}/>`)+`<ellipse cx="50" cy="48" rx="11" ry="18" ${B}/><path d="M50 34v26" stroke="${lt}" stroke-width="3" stroke-linecap="round"/>`+spots(5,42,36,16,24)+`<ellipse cx="50" cy="27" rx="10.5" ry="9" ${B}/>`+E2(22,3.8,7.5)+smile(29,3);top=[50,17];break;
   case"drake":g=M(`<path d="M42 46Q22 14 6 18Q15 26 11 34Q20 32 19 42Q28 38 38 54Z" ${Md}/><path d="M40 46L11 34M40 48L19 42" stroke="${dk}" stroke-width="1"/>`)+`<path d="M60 64Q80 72 84 56l5 1-4-9-6 6 3 1Q78 63 62 58Z" ${B}/><ellipse cx="50" cy="57" rx="14" ry="15" ${B}/><ellipse cx="50" cy="60" rx="8" ry="10" fill="${lt}"/><path d="M44 56h12M43.5 60h13M44 64h12" stroke="${mid}" stroke-width="1"/>`+M(`<ellipse cx="42" cy="72" rx="5.5" ry="3" ${B}/>`)+M(`<path d="M43 27l-6-12 10 8z" fill="${horn}" ${St}/>`)+`<ellipse cx="50" cy="35" rx="13" ry="11.5" ${B}/><ellipse cx="50" cy="41" rx="7" ry="4.5" fill="${lt}"/><circle cx="47.5" cy="40" r=".9" fill="${dk}"/><circle cx="52.5" cy="40" r=".9" fill="${dk}"/>`+E2(32,3.6,6)+`<path d="M45 44l1.5 3 1.5-3zM52 44l1.5 3 1.5-3z" fill="#fff" stroke="${dk}" stroke-width=".7"/>`;top=[50,23];break;
   case"maw":g=M(`<ellipse cx="38" cy="73" rx="7" ry="3.5" ${B}/>`)+M(`<path d="M25 50q-9 2-8 11" fill="none" stroke="${dk}" stroke-width="6" stroke-linecap="round"/>`)+`<circle cx="50" cy="48" r="26" ${B}/><path d="M30 44Q50 84 70 44Z" fill="#3a0d1a" ${St}/><ellipse cx="50" cy="63" rx="8" ry="5" fill="#e8607a"/><path d="M31.5 44.5l4 7 4-7 4 7 4-7 4 7 4-7 4 7 4-7 2.5 5 2.5-5z" fill="#fff" stroke="${dk}" stroke-width="1"/>`+E2(33,4.6,10);break;
+  case"bat":g=M(`<path d="M42 44Q30 22 8 24Q14 32 10 42Q18 38 20 48Q28 44 32 54Q38 50 42 54Z" ${Md}/>`)+M(`<path d="M40 30L36 12L48 24Z" ${B}/>`)+`<ellipse cx="50" cy="48" rx="13" ry="16" ${B}/><ellipse cx="50" cy="54" rx="7" ry="8" fill="${lt}"/>`+E2(40,4,6)+`<path d="M45 48l2 4 2-4zM51 48l2 4 2-4z" fill="#fff" stroke="${dk}" stroke-width=".7"/>`+M(`<path d="M44 63l-2 7M46 64l0 7" ${N}/>`);top=[50,27];break;
+  case"snail":g=`<circle cx="58" cy="46" r="20" ${Lt}/><circle cx="58" cy="46" r="13" fill="none" stroke="${mid}" stroke-width="2"/><circle cx="58" cy="46" r="6" fill="none" stroke="${mid}" stroke-width="2"/><path d="M14 70Q10 56 22 54Q30 54 34 66H80Q84 72 76 73H20Q14 73 14 70Z" ${B}/><path d="M20 55V38M28 55V40" ${N}/>`+E(20,36,4)+E(28,38,4)+`<path d="M17 63q4 3 8 0" ${N}/>`;top=[58,26];break;
+  case"shell":g=`<path d="M24 60l-8 3 8 2z" ${B}/>`+M(`<ellipse cx="32" cy="67" rx="7" ry="5" ${B}/>`)+`<circle cx="82" cy="52" r="9" ${B}/><path d="M24 60Q26 30 50 30Q74 30 76 60Z" ${Md}/><path d="M38 60L42 44L58 44L62 60M42 44L46 32M58 44L54 32" fill="none" stroke="${lt}" stroke-width="1.6"/><rect x="22" y="58" width="56" height="7" rx="3.5" ${Lt}/>`+E(85,50,3.2)+`<path d="M82 56q4 2 7-1" ${N}/>`;top=[50,30];break;
+  case"squid":g=`<g transform="translate(0 5)">`+[38,44,50,56,62].map(x=>tube(`M${x} 44q-4 8 0 14t0 12`,3)).join("")+M(`<path d="M36 24L23 33L36 38Z" ${Md}/>`)+`<path d="M34 46Q34 12 50 10Q66 12 66 46Z" ${B}/>`+spots(5,40,16,20,16)+E2(38,4.5,7)+`</g>`;top=[50,15];break;
+  case"fin":g=`<path d="M24 46L8 34Q12 46 8 58Z" ${Md}/><path d="M38 34Q46 20 56 34Z" ${Md}/><path d="M22 46Q40 24 66 40Q74 46 66 54Q40 68 22 46Z" ${B}/><path d="M30 50Q46 60 62 52Q46 56 30 50Z" fill="${lt}"/><path d="M52 40q-3 6 0 12" ${N}/><path d="M44 48l-6 8 10-3z" ${Lt}/>`+E(60,43,4)+`<path d="M68 49q-4 2-6 0" ${N}/><circle cx="80" cy="34" r="2.5" fill="none" stroke="#fff" stroke-width="1"/><circle cx="85" cy="26" r="1.5" fill="none" stroke="#fff" stroke-width="1"/>`;top=[30,34];break;
+  case"spider":g=`<path d="M50 28V0" stroke="#fff" stroke-width=".8"/>`+M(`<path d="M38 46L24 36L14 44M37 50L20 46L10 56M38 54L22 58L14 70M40 58L30 68L26 78" ${N}/>`)+`<circle cx="50" cy="56" r="15" ${B}/><path d="M50 48l4 8-4 8-4-8z" fill="${lt}"/><circle cx="50" cy="38" r="10" ${Md}/>`+E2(36,3,4)+`<circle cx="42" cy="41" r="1.3" fill="${ew}"/><circle cx="58" cy="41" r="1.3" fill="${ew}"/><path d="M47 45l1 4M53 45l-1 4" ${N}/>`;top=[64,34];break;
+  case"bee":g=M(`<ellipse cx="33" cy="36" rx="13" ry="7" transform="rotate(-25 33 36)" fill="#fff" opacity=".85" stroke="${dk}" stroke-width="1.2"/>`)+`<path d="M47 69l3 7 3-7z" fill="${dk}"/><ellipse cx="50" cy="53" rx="15" ry="17" ${B}/><path d="M36.500 48h27M35.500 55h29M38 62h24" stroke="${dk}" stroke-width="3.5"/>`+M(`<path d="M46 23q-3-8-8-8" ${N}/>`)+`<circle cx="50" cy="32" r="10" ${B}/>`+E2(31,3.2,4.5)+smile(35,3);break;
+  case"cap":g=`<path d="M38 46Q34 72 42 74H58Q66 72 62 46Z" ${Lt}/>`+E2(57,3.6,6)+smile(63,4)+`<path d="M20 44Q22 16 50 16Q78 16 80 44Q50 52 20 44Z" ${B}/><circle cx="38" cy="30" r="5" fill="${lt}"/><circle cx="58" cy="26" r="4" fill="${lt}"/><circle cx="67" cy="38" r="3.5" fill="${lt}"/><circle cx="29" cy="40" r="3" fill="${lt}"/>`;top=[50,16];break;
+  case"golem":g=M(`<path d="M30 42L18 46L16 62L26 64L30 54Z" fill="#8a857c" ${St}/>`)+M(`<rect x="34" y="68" width="12" height="7" rx="2" fill="#8a857c" ${St}/>`)+`<path d="M44 26l3-12 5 12zM56 27l5-9 2 10z" ${B}/><path d="M30 40L38 26H62L70 40L66 70H34Z" fill="#a39e94" ${St}/><path d="M40 50l5 6-3 8M60 46l-4 8" fill="none" stroke="${dk}" stroke-width="1"/><rect x="40" y="35" width="7" height="4.500" fill="${lt}" stroke="${dk}" stroke-width="1"/><rect x="53" y="35" width="7" height="4.500" fill="${lt}" stroke="${dk}" stroke-width="1"/><path d="M44 45h12" ${N}/><circle cx="50" cy="58" r="5" ${B}/>`;top=[32,36];break;
+  case"wisp":g=M(tube("M31 46q-11 0-13 10",3))+`<path d="M30 46Q30 20 50 20Q70 20 70 46V70L63 64L56.500 70L50 64L43.500 70L37 64L30 70Z" ${B}/><ellipse cx="50" cy="42" rx="13" ry="15" fill="${lt}" opacity=".45"/>`+E2(40,4.5,7)+`<ellipse cx="50" cy="52" rx="4" ry="5" fill="${dk}"/>`;top=[50,20];break;
+  case"bloom":{let pt="";for(let i=0;i<8;i++){const a=i*45;pt+=`<ellipse cx="50" cy="21" rx="6.500" ry="9" transform="rotate(${a} 50 36)" ${B}/>`}
+    g=tube("M50 48Q46 62 50 76",3,"#5aa857")+`<path d="M49 62q-14-4-18 6q12 4 18-6zM50 67q12-6 18 2q-10 6-18-2z" fill="#6fd05a" ${St}/>`+pt+`<circle cx="50" cy="36" r="12" ${Lt}/>`+E2(34,3,4.5)+smile(39,3);top=[50,12];break}
+  case"cub":g=beast(M(`<circle cx="38" cy="24" r="7" ${B}/><circle cx="38" cy="24" r="3.500" fill="${lt}"/>`),"",`<ellipse cx="50" cy="42" rx="7" ry="5.500" ${Lt}/><ellipse cx="50" cy="40" rx="2.600" ry="1.800" fill="${dk}"/>`+smile(43,2.5)+E2(34,3.4,6.5),M(`<ellipse cx="32" cy="56" rx="5" ry="8" ${B}/>`));break;
+  case"boar":g=beast(M(`<path d="M38 28L34 16L46 22Z" ${B}/>`),tube("M66 58q8-2 6-8q-4-2-4 2",2),`<path d="M44 22l2-6 2 5 2-7 2 7 2-5 2 6z" ${Md}/><ellipse cx="50" cy="43" rx="9" ry="6.500" ${Lt}/><circle cx="46.500" cy="43" r="1.600" fill="${dk}"/><circle cx="53.500" cy="43" r="1.600" fill="${dk}"/>`+M(`<path d="M41 47q-4-1-4-8q3 2 6 5z" fill="${horn}" ${St}/>`)+E2(33,3,7));top=[50,13];break;
+  case"ray":g=tube("M50 66Q52 78 62 80",2)+`<path d="M42 30q-4-8 0-12q3 6 4 12zM58 30q4-8 0-12q-3 6-4 12z" ${B}/><path d="M50 28Q80 30 94 50Q70 50 62 62Q56 70 50 66Q44 70 38 62Q30 50 6 50Q20 30 50 28Z" ${B}/><ellipse cx="50" cy="52" rx="9" ry="9" fill="${lt}"/>`+spots(6,18,38,64,8)+E2(40,3.4,7)+smile(47,4);top=[50,24];break;
+  case"kit":g=beast(M(`<path d="M38 28L35 12L47 22Z" ${B}/><path d="M38.500 24L37.500 17L43 22Z" fill="#ee6f86"/>`),tube("M65 62Q84 62 80 44Q78 36 72 40",3),`<path d="M48.500 41h3l-1.500 2z" fill="#ee6f86"/><path d="M50 43q-3 4-6 1M50 43q3 4 6 1" ${N}/><path d="M39 40l-10-2M39 43l-10 2M61 40l10-2M61 43l10 2" stroke="${dk}" stroke-width=".8"/>`+E2(34,4.2,7),`<path d="M34 54h6M34 59h5M66 54h-6M66 59h-5" stroke="${dk}" stroke-width="1.5"/>`);break;
+  case"mantis":g=`<path d="M50 50Q63 60 56 78Q43 78 50 50Z" ${Md}/><path d="M50 56l-14 10-4 10M50 56l14 10 4 10" ${N}/>`+tube("M50 52L50 36",5)+M(tube("M47 42L30 31",3)+`<path d="M30 30Q14 30 16 48Q22 38 31 36Z" ${Lt}/>`)+M(`<path d="M46 21q-2-8-8-10" ${N}/>`)+`<path d="M40 24Q50 17 60 24L50 38Z" ${B}/>`+E(43,25,4)+E(57,25,4);top=[50,19];break;
   default:g=M(`<ellipse cx="26" cy="66" rx="9" ry="6" ${Md}/>`)+`<ellipse cx="50" cy="56" rx="27" ry="17" ${B}/><ellipse cx="50" cy="65" rx="16" ry="7" fill="${lt}"/>`+spots(6,28,44,44,9)+M(`<circle cx="37" cy="39" r="9" ${B}/>`)+E2(38,5.2,13)+`<path d="M29 55Q50 66 71 55" ${N}/>`+M(`<path d="M36 70l-5 4M36 70l0 5M36 70l5 4" ${N}/>`);top=[50,41]}
   let o=`<svg viewBox="0 0 100 84" preserveAspectRatio="xMidYMid slice">`+BG[c.el.k](r);
   if("HS".includes(c.r))for(let i=0;i<10;i++){const a=i/10*6.283,b=a+.22;o+=`<path d="M50 46L${(50+Math.cos(a)*90).toFixed(0)} ${(46+Math.sin(a)*90).toFixed(0)}L${(50+Math.cos(b)*90).toFixed(0)} ${(46+Math.sin(b)*90).toFixed(0)}Z" fill="${c.r==="S"?"#ffd42e":"#fff"}" opacity=".4"/>`}
@@ -385,18 +431,18 @@ function cellH(it,opt={}){const c=CARDS[it.k];let tg="";
 const pkH=(s,cls="")=>`<span class="pk ${cls}" style="--c:${s.col}"><span>${s.n.replace(" ","<br>")}</span></span>`;
 
 /* ---------- generation ---------- */
-const freshCond=()=>{const x=rnd();return x<.12?10:x<.45?9:x<.8?8:x<.95?7:6};
+const freshCond=()=>{const x=rnd();return x<.08?10:x<.38?9:x<.75?8:x<.93?7:6};
 function rollPack(k){const by=r=>BYSET[k].filter(c=>c.r===r),out=[];
   for(let i=0;i<3;i++)out.push(pick(by("C")));
   out.push(pick(by(rnd()<.1?"R":"U")));
-  const x=rnd();out.push(pick(by(x<.035?"S":x<.2?"H":"R")));
+  const x=rnd();out.push(pick(by(x<BAL.hitS?"S":x<BAL.hitH?"H":"R")));
   return out.map(c=>addItem(c.k,freshCond()))}
 const DEALT={
  rough:{t:["Garage sale shoebox","Flooded-basement binder","Rubber-banded brick","Schoolyard leftovers"],f:["Smells faintly of smoke. Corners have seen things.","Played hard, no sleeves, loved a lot.","Seller says \"they're just old cards\"."],lo:1,hi:7},
  mixed:{t:["Attic find","Ex-player's trade binder","Estate lot","Closet clear-out"],f:["A mix of sleeved hits and loose bulk.","Half a binder, half a lunchbox.","Sorted by color, not by value."],lo:3,hi:9},
  clean:{t:["Collector's sleeved lot","Pack-fresh binder","Retired judge's collection"],f:["Double-sleeved since day one.","Kept in a dry box. Seller knows what they have.","Straight from pack to sleeve."],lo:6,hi:10}};
 function genDeal(){const x=rnd(),tier=x<.35?"rough":x<.8?"mixed":"clean",T=DEALT[tier],n=Math.floor(rnd(14,64)),cards=[];
-  const sets=[...unlocked(),SETS[Math.min(unlocked().length,2)]];
+  const un=unlocked(),sets=[...un,SETS.find(s=>!s.vintage&&!un.includes(s))||un[un.length-1]];
   for(let i=0;i<n;i++){const s=rnd()<(tier==="clean"?.2:.12)?SETBY.op:pick(sets),y=rnd(),r=y<.6?"C":y<.87?"U":y<.972?"R":y<.995?"H":"S";
     cards.push([pick(BYSET[s.k].filter(c=>c.r===r)).k,Math.round(rnd(T.lo,T.hi))])}
   const v=cards.reduce((a,[k,c])=>a+val({k,cond:c}),0);
@@ -472,10 +518,16 @@ function sceneCust(who,bub,cls){const el=$("#cust");if(!who){curCust=null;el.cla
   const b=el.querySelector(".bub");b.textContent=bub||"";b.className="bub "+(cls||"");b.style.display=bub?"":"none"}
 
 /* ---------- market board ---------- */
+function todayH(){const r=relDay(),up=SETS.find(s=>!s.vintage&&s.rel>S.day&&s.rel-S.day<=3);let h="";
+  if(S.wx)h+=`<div class="row"><span class="tag pale">TODAY</span><div class="grow"><b>${S.wx.n}.</b> ${S.wx.d}</div></div>`;
+  if(r)h+=`<div class="row"><span class="tag hot">RELEASE</span><div class="grow"><b>${r.n}</b> hits the street today. Queue outside, sealed sells at a 40% premium.</div></div>`;
+  else if(up)h+=`<div class="row"><span class="tag">SOON</span><div class="grow"><b>${up.n}</b> releases in ${up.rel-S.day} day${up.rel-S.day>1?"s":""}. Keep cash free: you get 20 packs a day.</div></div>`;
+  return h}
+const wishCopy=w=>S.inv.filter(i=>i.k===w.k&&i.st!=="auc"&&i.cond>=5).sort((a,b)=>val(a)-val(b))[0];
 function marketH(){const nw=S.news,nc=nw&&CARDS[nw.k];
   const pool=[...unlocked(),SETBY.op].flatMap(s=>BYSET[s.k]).filter(c=>"RHS".includes(c.r)).map(c=>({c,ch:(S.mkt[c.k]||1)/(S.mktP[c.k]||1)-1})).sort((a,b)=>b.ch-a.ch);
   const mv=x=>`<div class="kv"><span>${x.c.name} <span class="sub">${RN[x.c.r]}</span></span><b class="num ${x.ch>=0?"up":"down"}">${x.ch>=0?"▲":"▼"} ${Math.abs(Math.round(x.ch*100))}% · ${fmt(val({k:x.c.k,cond:9}))}</b></div>`;
-  return`<div class="panel"><h3>Market demand</h3>
+  return`<div class="panel"><h3>Market demand</h3>${todayH()}
    ${ELS.map(e=>{const d=S.dem[e.k],dp=S.demP[e.k]||1,t=d-dp;return`<div class="dem"><span><span class="dot" style="--h:${e.h}"></span>${e.n}</span><div class="dbar"><i style="width:${Math.round(d/1.7*100)}%;background:hsl(${e.h} 70% 55%)"></i></div><b class="${d>=1.1?"up":d<.9?"down":""}">${demWord(d)} ${t>.04?"▲":t<-.04?"▼":"·"}</b></div>`}).join("")}
    <p class="sub">Hot types get picked out of the case first and buyers pay over market for them. Cold types need a keener sticker.</p>
    ${nc?`<div class="row"><div style="width:46px;flex:none">${cardH(nc)}</div><div class="grow"><b>${nc.name}</b> is ${nw.up?`<span class="up num">up ${nw.pct}%</span> after a big tournament finish.`:`<span class="down num">down ${nw.pct}%</span> after a reprint rumor.`}</div></div>`:""}
@@ -485,7 +537,7 @@ const TABS=[["counter","Counter",'<path d="M3 9l1.5-5h15L21 9M4 9v11h16V9M9 20v-
 function render(keep){
   $("#hd").innerHTML=`<div class="brand">Pack Rat<small>DAY ${S.day} · ${running?"OPEN":"CLOSED"}</small></div><div class="hgrow"></div>
    <div class="lvl">LEVEL ${S.lvl}<div class="bar"><i style="width:${Math.min(100,S.xp/lvlNeed(S.lvl)*100)}%"></i></div></div>
-   <div class="cash">${fmt(S.cash)}</div><button class="ico" data-a="mute" aria-label="Toggle sound">${S.mute?"OFF":"SND"}</button>`;
+   <div class="cash">${fmt(S.cash)}</div><button class="ico" data-a="mute" aria-label="Sound and music">${S.mute?"OFF":S.music?"ALL":"SFX"}</button>`;
   $("#nav").innerHTML=TABS.map(([k,n,p])=>`<button class="${tab===k?"on":""}${k==="counter"&&pending&&tab!==k?" ping":""}" data-a="tab" data-t="${k}"><svg viewBox="0 0 24 24">${p}</svg>${n}</button>`).join("");
   updateScene();const m=$("#main"),st=m.scrollTop;m.innerHTML=VIEW[tab]();
   m.scrollTop=tab==="counter"&&(running||D)?m.scrollHeight:keep?st:0}
@@ -494,31 +546,36 @@ VIEW.counter=()=>{
   if(running||feed.length&&D)return`<h2>${running?"Shop's open":"Closing time"}</h2><div class="feed">${feed.map(evH).join("")}</div>`;
   const listed=inSt("case").length,pk=unlocked().reduce((a,s)=>a+(S.sell[s.k]?S.packs[s.k]:0),0);
   return`${S.day===1?`<div class="panel"><h2>Your shop, your rules</h2><p class="sub">Rip packs for stock, put the good pulls in the display case, price them, then open the doors. Rent is due every night.</p></div>`:""}
+  ${S.morn.length?`<div class="panel"><h3>Overnight</h3>${S.morn.map(m=>`<div>${m}</div>`).join("")}</div>`:""}
   ${marketH()}
+  ${S.wants.length?`<div class="panel"><h3>Wish list</h3>${S.wants.map(w=>{const c=CARDS[w.k],cp=wishCopy(w);return`<div class="row"><div style="width:46px;flex:none">${cardH(c)}</div><div class="grow"><b>${w.who}</b> wants <b>${c.name}</b><div class="sub">${c.set.n} · pays 150% of market · ${w.left} day${w.left>1?"s":""} left</div></div>${cp?`<button class="btn sm" data-a="wish" data-k="${w.k}">${fmt(val(cp)*1.5)}</button>`:'<span class="sub">Not in stock</span>'}</div>`}).join("")}</div>`:""}
   <div class="tiles"><div class="tile"><b>${listed}/${slots()}</b><span>in the case</span></div><div class="tile"><b>${pk}</b><span>sealed for sale</span></div><div class="tile"><b>${inSt("bulk").length}</b><span>in bulk bin</span></div></div>
   ${S.tour?`<div class="panel"><h3>Tonight</h3><div>${TIERS.find(t=>t.k===S.tour.t).n}, ${ELS.find(e=>e.k===S.tour.el).n} format. ${ELS.find(e=>e.k===S.tour.el).n} cards will be in demand.</div></div>`:""}
   <button class="btn big hot" data-a="open">Open the shop</button>
-  <p class="sub" style="text-align:center">About ${custCount()} customers today · rent ${fmt(rent())}</p>
+  <p class="sub" style="text-align:center">About ${custCount()} customers today · rent ${fmt(rent())}${wages()?" · wages "+fmt(wages()):""}</p>
   <div class="panel"><h3>Location</h3><div class="row"><div class="grow"><b>${loc().n}</b><div class="sub">${loc().d}</div></div><button class="btn sm" data-a="moveshop">Move</button></div></div>
+  <div class="panel"><h3>Staff</h3>${Object.entries(STAFF).map(([k,u])=>`<div class="row"><div class="grow"><b>${u.n}</b><div class="sub">${u.d} ${fmt(u.w)} a day.</div></div>${S.staff[k]?`<button class="btn ghost sm" data-a="fire" data-k="${k}">Let go</button>`:u.lvl>S.lvl?`<span class="sub">Level ${u.lvl}</span>`:`<button class="btn sm" data-a="hire" data-k="${k}" ${S.cash<u.w*3?"disabled":""}>Hire · ${fmt(u.w*3)}</button>`}</div>`).join("")}</div>
   <div class="panel"><h3>Shop upgrades</h3>${Object.entries(UPG).map(([k,u])=>{const n=S.upg[k],c=u.c*(n+1);return`<div class="row"><div class="grow"><b>${u.n}</b><div class="sub">${u.d} · owned ${n}/4</div></div>${n>=4?'<span class="sub">Maxed</span>':`<button class="btn sm" data-a="upg" data-k="${k}" ${S.cash<c?"disabled":""}>${fmt(c)}</button>`}</div>`}).join("")}</div>
-  <button class="btn ghost" data-a="binder">Open the binder (${Object.keys(S.seen).length}/96 found)</button>`};
+  <button class="btn ghost" data-a="goals">Goals (${Object.keys(S.goals).length}/${GOALS.length} done)</button>
+  <button class="btn ghost" data-a="binder">Open the binder (${Object.keys(S.seen).length}/${NCARDS} found)</button>`};
 function evH(e){const h=hash(e.who||"x")%360;
   return`<div class="ev ${e.btns&&!e.done?"ask":""} ${e.who?"":"sys"}">${e.who?`<div class="av" style="background:hsl(${h} 70% 70%)">${e.who[0]}</div>`:""}${e.card?`<div class="mini">${e.card}</div>`:""}<div class="grow">${e.who?`<span class="who">${e.who}</span> `:""}${e.html}${e.btns&&!e.done?`<div class="row" style="margin-top:8px">${e.btns.map(([l,v,c])=>`<button class="btn ${c||""}" data-a="ans" data-v="${v}">${l}</button>`).join("")}</div>`:""}${e.done?`<div class="sub">${e.done}</div>`:""}</div></div>`}
 VIEW.packs=()=>`<h2>Sealed product</h2><p class="sub">Sell them sealed for a sure margin, or rip them and chase the hit. Five cards a pack, one rare or better.</p>
   ${SETS.map(s=>{if(s.vintage)return`<div class="panel"><div class="row">${pkH(s,"lock")}<div class="grow"><b>${s.n}</b><div class="sub">Out of print for 20 years. Only turns up in collections on the Deals tab.</div></div></div></div>`;
-   const lock=s.lvl>S.lvl,n=S.packs[s.k];
-   return`<div class="panel"><div class="row" style="align-items:flex-start">${pkH(s,lock?"lock":"")}<div class="grow" style="display:flex;flex-direction:column;gap:8px"><div><b>${s.n}</b> <span class="tag">${fmt(s.cost)}</span><div class="sub">${lock?"Distributor ships this at shop level "+s.lvl+".":`You have <b class="num">${n}</b> · sells sealed at ${fmt(s.retail)}`}</div></div>
-    ${lock?"":`<div class="row wrap"><button class="btn sm" data-a="buy" data-s="${s.k}" data-n="1" ${S.cash<s.cost?"disabled":""}>Buy 1</button><button class="btn sm" data-a="buy" data-s="${s.k}" data-n="10" ${S.cash<s.cost*9?"disabled":""}>Box of 10 · ${fmt(s.cost*9)}</button></div>
+   const lock=!unlocked().includes(s),n=S.packs[s.k],cap=allocLeft(s);
+   return`<div class="panel"><div class="row" style="align-items:flex-start">${pkH(s,lock?"lock":"")}<div class="grow" style="display:flex;flex-direction:column;gap:8px"><div><b>${s.n}</b> <span class="tag">${fmt(s.cost)}</span><div class="sub">${lock?"Ships at shop level "+s.lvl+", or on its street date, day "+s.rel+".":`You have <b class="num">${n}</b> · sells sealed at ${fmt(retail(s))}${cap<99?" · release allocation: "+cap+" left today":""}`}</div></div>
+    ${lock?"":`<div class="row wrap"><button class="btn sm" data-a="buy" data-s="${s.k}" data-n="1" ${S.cash<s.cost||cap<1?"disabled":""}>Buy 1</button><button class="btn sm" data-a="buy" data-s="${s.k}" data-n="10" ${S.cash<s.cost*9||cap<10?"disabled":""}>Box of 10 · ${fmt(s.cost*9)}</button></div>
     <button class="btn hot" data-a="rip" data-s="${s.k}" ${n?"":"disabled"}>Rip a pack</button>
     <button class="chip ${S.sell[s.k]?"on":""}" data-a="sell" data-s="${s.k}" style="align-self:flex-start">${S.sell[s.k]?"On the counter for sale":"Held back from customers"}</button>`}</div></div></div>`}).join("")}
-  <button class="btn ghost" data-a="binder">Open the binder (${Object.keys(S.seen).length}/96 found)</button>`;
+  <button class="btn ghost" data-a="binder">Open the binder (${Object.keys(S.seen).length}/${NCARDS} found)</button>`;
 VIEW.stock=()=>{const cs=inSt("case"),bx=inSt("box").sort((a,b)=>val(b)-val(a)),bk=inSt("bulk");
-  let h=`<div class="row"><h2 class="grow">Singles</h2><button class="btn ghost sm" data-a="market">Market demand</button></div><div class="seg">${[["case",`Case ${cs.length}/${slots()}`],["box",`Backroom ${bx.length}`],["bulk",`Bulk bin ${bk.length}`]].map(([k,n])=>`<button class="${stockTab===k?"on":""}" data-a="stab" data-t="${k}">${n}</button>`).join("")}</div>`;
+  let h=`<div class="row"><h2 class="grow">Singles</h2><button class="btn ghost sm" data-a="market">Market demand</button></div><div class="seg">${[["case",`Case ${cs.length}/${slots()}`],["box",`Back ${bx.length}`],["bulk",`Bulk ${bk.length}`],["auc",`Auction ${inSt("auc").length}`]].map(([k,n])=>`<button class="${stockTab===k?"on":""}" data-a="stab" data-t="${k}">${n}</button>`).join("")}</div>`;
   if(stockTab==="case")h+=cs.length?`<p class="sub">Customers only buy singles from the case. An orange sticker means you're 30% or more over market.</p><div class="grid">${cs.sort((a,b)=>val(b)-val(a)).map(i=>cellH(i,{price:1})).join("")}</div>`:`<div class="panel"><b>The case is empty.</b><p class="sub">Move cards in from the backroom, or let the shop pick your best ones.</p></div>`;
   if(stockTab==="case")h+=`<button class="btn" data-a="fill" ${bx.length&&cs.length<slots()?"":"disabled"}>Fill the case with my best cards</button><button class="btn ghost" data-a="reprice" ${cs.length?"":"disabled"}>Re-sticker everything at market +10%</button>`;
   if(stockTab==="box"){h+=`<p class="sub">${S.grades} of ${gradeCap()} gradings left today. Tap a card to price, grade or move it.</p><button class="btn ghost" data-a="tobulk" ${bx.some(i=>!i.g&&"CU".includes(CARDS[i.k].r))?"":"disabled"}>Send commons and uncommons to the bulk bin</button>`;
     h+=bx.length?`<div class="grid">${bx.slice(0,60).map(i=>cellH(i,{value:1})).join("")}</div>${bx.length>60?`<p class="sub">+ ${bx.length-60} more low-value cards</p>`:""}`:`<div class="panel"><b>Nothing back here.</b><p class="sub">Rip some packs or buy a collection.</p></div>`}
   if(stockTab==="bulk"){const tv=bk.reduce((a,i)=>a+val(i),0);h+=`<p class="sub">Browsers dig through the bin and pay 60% of market. No pricing needed. Worth ${fmt(tv*.6)} in total.</p>${bk.length?`<div class="grid four">${bk.sort((a,b)=>val(b)-val(a)).slice(0,40).map(i=>cellH(i)).join("")}</div>${bk.length>40?`<p class="sub">+ ${bk.length-40} more</p>`:""}`:""}`}
+  if(stockTab==="auc"){const au=inSt("auc");h+=`<p class="sub">Online auctions run three days and take a 15% fee. Results swing from 60% to 135% of market, better when the type is in demand. Up to three at once, for cards worth $5 or more.</p>${au.length?`<div class="grid">${au.map(i=>`<button class="cell" data-a="item" data-id="${i.id}">${cardH(CARDS[i.k],i)}<span class="tag pale">${i.ad}d left</span><span class="cap">${itemCap(i)} · ${CARDS[i.k].name}</span></button>`).join("")}</div>`:`<div class="panel"><b>No auctions running.</b><p class="sub">Open a card from the case or the backroom and choose List at auction.</p></div>`}`}
   return h};
 VIEW.deals=()=>`<h2>Collections for sale</h2><p class="sub">You see three cards off the top. The rest is a gamble. New listings every morning.</p>
   ${S.deals.length?S.deals.map(d=>`<div class="panel"><div class="row"><div class="grow"><b>${d.title}</b><div class="sub">${d.who} · ${d.cards.length} cards</div></div><span class="tag hot" style="font-size:14px">${fmt(d.ask)}</span></div><div class="sub">${d.flavor}</div>
@@ -527,23 +584,29 @@ VIEW.deals=()=>`<h2>Collections for sale</h2><p class="sub">You see three cards 
 VIEW.events=()=>{const tot=k=>S.packs[k];const best=unlocked().sort((a,b)=>tot(b.k)-tot(a.k))[0];
   return`<h2>Tournaments</h2><p class="sub">Players pay entry, you put up packs as prizes. They all shop afterwards, and they want cards in the format you pick.</p>
   ${S.tour?`<div class="panel"><h3>Scheduled for tonight</h3><b>${TIERS.find(t=>t.k===S.tour.t).n}</b><div class="sub">${ELS.find(e=>e.k===S.tour.el).n} format · ${S.tour.n} ${SETBY[S.tour.s].n} packs set aside as prizes</div><button class="btn ghost" data-a="tcancel" ${running?"disabled":""}>Cancel and take the packs back</button></div>`:
-  `<div class="panel"><h3>Format</h3><div class="chips">${ELS.map(e=>`<button class="chip ${evEl===e.k?"on":""}" data-a="evel" data-k="${e.k}"><span class="dot" style="--h:${e.h}"></span>${e.n}</button>`).join("")}</div><div class="sub">You hold ${S.inv.filter(i=>i.st==="case"&&CARDS[i.k].el.k===evEl).length} ${ELS.find(e=>e.k===evEl).n} cards in the case.</div></div>
-  ${TIERS.map(t=>{const lock=t.lvl>S.lvl,ok=!lock&&!running&&tot(best.k)>=t.packs;return`<div class="panel"><div class="row"><div class="grow"><b>${t.n}</b><div class="sub">${t.players} players · ${fmt(t.fee)} entry · +${t.cust} shoppers</div></div><span class="tag">+${fmt(t.players*t.fee)}</span></div>
+  `<div class="panel"><h3>Format</h3><div class="chips">${ELS.map(e=>`<button class="chip ${evEl===e.k?"on":""}" data-a="evel" data-k="${e.k}"><span class="dot" style="--h:${e.h}"></span>${e.n}</button>`).join("")}</div>${tourWait()?`<div><b>The players need a breather.</b> Next event can run in ${tourWait()} day${tourWait()>1?"s":""}.</div>`:""}<div class="sub">You hold ${S.inv.filter(i=>i.st==="case"&&CARDS[i.k].el.k===evEl).length} ${ELS.find(e=>e.k===evEl).n} cards in the case.</div></div>
+  ${TIERS.map(t=>{const lock=t.lvl>S.lvl,ok=!lock&&!running&&tot(best.k)>=t.packs&&!tourWait();return`<div class="panel"><div class="row"><div class="grow"><b>${t.n}</b><div class="sub">${t.players} players · ${fmt(t.fee)} entry · +${t.cust} shoppers</div></div><span class="tag">+${fmt(t.players*t.fee)}</span></div>
    <div class="sub">${lock?"Unlocks at shop level "+t.lvl+".":`Prize support: ${t.packs} sealed packs (you have ${tot(best.k)} ${best.n}).`}</div>${lock?"":`<button class="btn" data-a="tsched" data-k="${t.k}" ${ok?"":"disabled"}>Schedule for tonight</button>`}</div>`}).join("")}`}`};
 
 /* ---------- actions ---------- */
 const A={};
 A.tab=d=>{tab=d.t;render()};
 A.stab=d=>{stockTab=d.t;render()};
-A.mute=()=>{S.mute=!S.mute;save();render(1)};
+A.mute=()=>{if(S.mute){S.mute=false;S.music=true}else if(S.music)S.music=false;else S.mute=true;save();render(1)};
 A.evel=d=>{evEl=d.k;render(1)};
 A.sell=d=>{S.sell[d.s]=!S.sell[d.s];save();render(1)};
-A.buy=d=>{const s=SETBY[d.s],n=+d.n,c=n===10?s.cost*9:s.cost;if(S.cash<c)return;money(-c);S.packs[s.k]+=n;snd("cash");save();render(1)};
+A.buy=d=>{const s=SETBY[d.s],n=+d.n,c=n===10?s.cost*9:s.cost;if(S.cash<c||allocLeft(s)<n)return;if(S.bought.d!==S.day)S.bought={d:S.day};S.bought[s.k]=(S.bought[s.k]||0)+n;money(-c);S.packs[s.k]+=n;snd("cash");save();render(1)};
 A.upg=d=>{const c=UPG[d.k].c*(S.upg[d.k]+1);if(S.cash<c||S.upg[d.k]>=4)return;money(-c);S.upg[d.k]++;if(d.k==="loupe")S.grades+=2;snd("rare");toast(UPG[d.k].n+" installed");save();render(1)};
 A.fill=()=>{const bx=inSt("box").sort((a,b)=>val(b)-val(a));let free=slots()-inSt("case").length;for(const it of bx){if(free--<=0)break;it.st="case";it.p=priceRound(val(it)*1.1)}save();render()};
 A.reprice=()=>{inSt("case").forEach(it=>it.p=priceRound(val(it)*1.1));toast("Fresh stickers on everything");save();render(1)};
 A.tobulk=()=>{let n=0;inSt("box").forEach(it=>{if(!it.g&&"CU".includes(CARDS[it.k].r)){it.st="bulk";n++}});toast(n+" cards tossed in the bulk bin");save();render()};
 A.item=d=>openItem(+d.id);
+A.auction=d=>{const it=S.inv.find(i=>i.id==d.id);if(!it)return;if(inSt("auc").length>=3)return toast("Three auctions are already running");it.st="auc";it.ad=3;toast("Listed. Bidding closes in 3 days");save();A.close()};
+A.unauction=d=>{const it=S.inv.find(i=>i.id==d.id);if(it){it.st="box";save()}A.close()};
+A.hire=d=>{const u=STAFF[d.k];if(S.staff[d.k]||u.lvl>S.lvl||S.cash<u.w*3)return;money(-u.w*3);S.staff[d.k]=1;if(d.k==="grader")S.grades+=3;snd("rare");toast(u.n+" starts today");save();render(1)};
+A.fire=d=>{S.staff[d.k]=0;S.grades=Math.min(S.grades,gradeCap());save();render(1)};
+A.wish=d=>{const w=S.wants.find(x=>x.k===d.k),it=w&&wishCopy(w);if(!it)return;const p=Math.round(val(it)*150)/100;S.inv=S.inv.filter(i=>i!==it);S.wants=S.wants.filter(x=>x!==w);money(p);gainXp(12);st("wish");snd("holo");toast(w.who+" is thrilled · +"+fmt(p));save();render(1)};
+A.goals=()=>sheet(`<button class="x" data-a="close" aria-label="Close">✕</button><h2>Goals</h2><p class="sub">Each one pays a cash bonus the moment you hit it.</p>${GOALS.map(g=>`<div class="kv"><span class="${S.goals[g.k]?"up":""}">${S.goals[g.k]?"✓ ":""}${g.n}</span><b class="num">${fmt(g.r)}</b></div>`).join("")}`);
 A.market=()=>sheet(`<button class="x" data-a="close" aria-label="Close">✕</button><h2>Market board</h2>`+marketH());
 A.moveshop=()=>sheet(`<button class="x" data-a="close" aria-label="Close">✕</button><h2>Move the shop</h2><p class="sub">A better address brings more people, or richer ones. The landlord wants more every night.</p>${LOCS.map(l=>{const cur=l.k===S.loc,lock=l.lvl>S.lvl,fee=Math.max(60,l.cost);return`<div class="panel"><div class="row"><div class="grow"><b>${l.n}</b><div class="sub">${l.d}</div></div>${cur?'<span class="tag pale">YOU ARE HERE</span>':""}</div>
    <div class="tiles"><div class="tile"><b>${l.cust?"+"+l.cust:"±0"}</b><span>customers a day</span></div><div class="tile"><b>${l.wtp===1?"±0":"+"+Math.round((l.wtp-1)*100)+"%"}</b><span>what they'll pay</span></div><div class="tile"><b>${fmt(12+6*S.lvl+l.rent)}</b><span>rent a night</span></div></div>
@@ -556,21 +619,24 @@ A.move=d=>{const it=S.inv.find(i=>i.id==d.id);if(!it)return;
   if(d.to==="case"){if(inSt("case").length>=slots())return toast("The case is full");it.p=it.p||priceRound(val(it)*1.1)}
   it.st=d.to;save();A.close()};
 A.price=d=>{const it=S.inv.find(i=>i.id==d.id);it.p=priceRound(d.m?val(it)*d.m:it.p*(1+ +d.n));save();openItem(it.id)};
-A.grade=async d=>{const it=S.inv.find(i=>i.id==d.id);if(!it||it.g||S.grades<1||S.cash<8)return;money(-8);S.grades--;it.g=1;const was=it.p?it.p/ (CARDS[it.k].base*(S.mkt[it.k]||1)*rawF(it.cond)):0;save();
+A.grade=async d=>{const it=S.inv.find(i=>i.id==d.id);if(!it||it.g||S.grades<1||S.cash<10)return;
+  if(it.fake){money(-10);S.grades--;S.inv=S.inv.filter(i=>i!==it);st("fake");snd("no");save();return sheet(`<h2>Counterfeit</h2><p class="sub">Under the loupe the print pattern is wrong. This ${CARDS[it.k].name} is a fake and goes in the bin. At least you caught it before a customer did.</p><button class="btn" data-a="close">Lesson learned</button>`)}money(-10);S.grades--;it.g=1;const was=it.p?it.p/ (CARDS[it.k].base*(S.mkt[it.k]||1)*rawF(it.cond)):0;save();
   const c=CARDS[it.k],sub=[0,0,0,0].map(()=>Math.min(10,it.cond+(rnd()<.45?1:0)));sub[Math.floor(rnd(4))]=it.cond;
   const box=$("#sheet .box");box.innerHTML=`<h2>Under the loupe</h2><div class="row" style="align-items:flex-start"><div style="width:42%">${cardH(c,{cond:it.cond})}</div><div class="grow" id="gr"></div></div><div id="gres"></div>`;
   const L=["Centering","Corners","Edges","Surface"];
   for(let i=0;i<4;i++){await sleep(520);snd("tick");const g=$("#gr");if(!g)return;g.insertAdjacentHTML("beforeend",`<div class="kv"><span>${L[i]}</span><b class="num">${sub[i]}</b></div>`)}
   await sleep(750);if(!$("#gres"))return;const v=val(it);if(it.st==="case")it.p=priceRound(v*(was||1.1));save();
-  snd(it.cond===10?"secret":it.cond>=9?"holo":it.cond>=7?"rare":"no");if(it.cond===10){buzz([40,40,120]);gainXp(10)}
+  snd(it.cond===10?"secret":it.cond>=9?"holo":it.cond>=7?"rare":"no");if(it.cond===10){buzz([40,40,120]);gainXp(10);st("ten");save()}
   $("#gres").innerHTML=`<div class="panel" style="align-items:center;text-align:center"><div style="font:400 54px/1 var(--display);color:${it.cond>=9?"var(--sticker)":it.cond>=7?"var(--paper)":"var(--bad)"}">${it.cond}</div><b>${GN[it.cond]}</b><div class="sub">Slabbed and worth <b class="num">${fmt(v)}</b> now.</div></div><button class="btn" data-a="item" data-id="${it.id}" style="width:100%;margin-top:12px">Nice</button>`};
 function openItem(id){const it=S.inv.find(i=>i.id===id);if(!it)return A.close();const c=CARDS[it.k],v=val(it),same=S.inv.filter(i=>i.k===it.k).length,m=S.mkt[it.k]||1;
   let h=`<button class="x" data-a="close" aria-label="Close">✕</button><div class="row" style="align-items:flex-start"><div style="width:44%;flex:none">${cardH(c,it)}</div><div class="grow" style="display:flex;flex-direction:column;gap:6px"><h2>${c.name}</h2><div class="sub">${c.set.n} · ${RN[c.r]} · ${c.el.n}</div>
    <div class="kv"><span>Condition</span><b>${it.g?"PRG "+it.cond+" "+GN[it.cond]:brk(it.cond)}</b></div><div class="kv"><span>Market value</span><b class="num">${fmt(v)}</b></div><div class="kv"><span>Trend</span><b class="num ${m>1.05?"up":m<.95?"down":""}">${m>=1?"+":""}${Math.round((m-1)*100)}%</b></div><div class="kv"><span>${c.el.n} demand</span><b class="${S.dem[c.el.k]>=1.1?"up":S.dem[c.el.k]<.9?"down":""}">${demWord(S.dem[c.el.k])}</b></div><div class="kv"><span>You own</span><b class="num">${same}</b></div></div></div>`;
+  if(it.st==="auc")return sheet(h+`<div class="panel"><b>At auction, ${it.ad} day${it.ad>1?"s":""} to go.</b><div class="sub">Expect roughly ${fmt(v*.51)} to ${fmt(v*1.15)} after the 15% fee.</div></div><button class="btn ghost" data-a="unauction" data-id="${id}">Pull the listing</button>`);
   if(it.st==="case")h+=`<div class="panel"><div class="row"><h3 class="grow">Your sticker</h3><span class="tag" style="font-size:16px">${fmt(it.p)}</span><span class="sub num">${Math.round(it.p/v*100)}% of market</span></div>
    <div class="row"><button class="btn ghost sm grow" data-a="price" data-id="${id}" data-n="-.05">−5%</button><button class="btn ghost sm grow" data-a="price" data-id="${id}" data-m=".9">Quick sale</button><button class="btn ghost sm grow" data-a="price" data-id="${id}" data-m="1">Market</button><button class="btn ghost sm grow" data-a="price" data-id="${id}" data-m="1.25">Greedy</button><button class="btn ghost sm grow" data-a="price" data-id="${id}" data-n=".05">+5%</button></div></div>`;
-  if(!it.g)h+=`<button class="btn hot" data-a="grade" data-id="${id}" ${S.grades>0&&S.cash>=8?"":"disabled"}>Grade it · $8 · ${S.grades} left today</button><p class="sub">${it.cond>=7?"A Near Mint card can come back anywhere from 7 to 10. A 10 sells for 3.5× raw, a 7 for less than raw.":"Grading a worn card rarely pays, but the slab makes the grade official."}</p>`;
+  if(!it.g)h+=`<button class="btn hot" data-a="grade" data-id="${id}" ${S.grades>0&&S.cash>=10?"":"disabled"}>Grade it · $10 · ${S.grades} left today</button><p class="sub">${it.cond>=7?"A Near Mint card can come back anywhere from 7 to 10. A 10 sells for 3× raw, a 7 for less than raw.":"Grading a worn card rarely pays, but the slab makes the grade official."}</p>`;
   h+=`<div class="row">${it.st!=="case"?`<button class="btn grow" data-a="move" data-id="${id}" data-to="case">Put in the case</button>`:""}${it.st!=="box"?`<button class="btn ghost grow" data-a="move" data-id="${id}" data-to="box">To the backroom</button>`:""}${it.st!=="bulk"&&!it.g?`<button class="btn ghost grow" data-a="move" data-id="${id}" data-to="bulk">Bulk bin</button>`:""}</div>`;
+  if(v>=5)h+=`<button class="btn ghost" data-a="auction" data-id="${id}">List at auction · 3 days</button>`;
   sheet(h)}
 function sheet(h){const s=$("#sheet");s.innerHTML=`<div class="box" style="position:relative">${h}</div>`;s.classList.add("on")}
 A.binder=()=>sheet(`<button class="x" data-a="close" aria-label="Close">✕</button><h2>The binder</h2><p class="sub">Every card you've ever had in your hands.</p>${SETS.map(s=>{const got=BYSET[s.k].filter(c=>S.seen[c.k]).length;return`<h3 style="margin-top:6px">${s.n} · ${got}/24</h3><div class="grid four">${BYSET[s.k].map(c=>S.seen[c.k]?`<div class="cell">${cardH(c)}</div>`:`<div class="cell"><span class="card blank"><span class="in">${String(c.no).padStart(2,"0")}</span></span></div>`).join("")}</div>`}).join("")}`);
@@ -584,9 +650,10 @@ A.lowball=d=>{const x=S.deals.find(i=>i.id==d.id);if(!x)return;const p=priceRoun
   if(rnd()<.42){toast(x.who+" takes "+fmt(p));buyDeal(x,p)}else{S.deals=S.deals.filter(i=>i!==x);snd("no");toast(x.who+" is insulted and pulls the listing");save();render(1)}};
 
 /* tournaments */
-A.tsched=d=>{const t=TIERS.find(t=>t.k===d.k),best=unlocked().sort((a,b)=>S.packs[b.k]-S.packs[a.k])[0];if(S.tour||running||S.packs[best.k]<t.packs)return;
-  S.packs[best.k]-=t.packs;S.tour={t:t.k,el:evEl,s:best.k,n:t.packs};snd("rare");toast(t.n+" is on for tonight");save();render()};
-A.tcancel=()=>{if(!S.tour||running)return;S.packs[S.tour.s]+=S.tour.n;S.tour=null;save();render()};
+const tourWait=()=>Math.max(0,(S.tourNext||0)-S.day);
+A.tsched=d=>{const t=TIERS.find(t=>t.k===d.k),best=unlocked().sort((a,b)=>S.packs[b.k]-S.packs[a.k])[0];if(S.tour||running||S.packs[best.k]<t.packs||tourWait()>0)return;
+  S.packs[best.k]-=t.packs;S.tour={t:t.k,el:evEl,s:best.k,n:t.packs};S.tourNext=S.day+t.cd;snd("rare");toast(t.n+" is on for tonight");save();render()};
+A.tcancel=()=>{if(!S.tour||running)return;S.tourNext=0;S.packs[S.tour.s]+=S.tour.n;S.tour=null;save();render()};
 
 /* ---------- pack ripping ---------- */
 A.rip=d=>{if(!S.packs[d.s])return;rip={s:d.s,stage:"sealed"};renderRip()};
@@ -614,7 +681,7 @@ function reveal(i,els,hint){const R=$("#rip"),[it,isNew]=rip.cards[i],c=CARDS[it
       snd(c.r==="S"?"secret":c.r==="H"?"holo":"rare")},450)}
   else if(big){setTimeout(()=>{snd(c.r==="S"?"secret":"holo");$("#rip").classList.add("flash")},150)}
   else snd(c.r==="R"?"rare":"flip");
-  if(big)gainXp(c.r==="S"?12:3)}
+  if(big){gainXp(c.r==="S"?12:3);st(c.r==="S"?"secret":"holo");save()}}
 A.flip=()=>{if(!rip||rip.stage!=="cards")return;const R=$("#rip"),els=[...document.querySelectorAll("#rip .pc")],hint=$("#rh");
   if(rip.i>=4){els[4].classList.add("gone");rip.stage="wait";return setTimeout(()=>{if(rip){rip.stage="done";renderRip()}},350)}
   if(rip.i>=0)els[rip.i].classList.add("gone");
@@ -625,18 +692,22 @@ A.flip=()=>{if(!rip||rip.stage!=="cards")return;const R=$("#rip"),els=[...docume
   reveal(rip.i+1,els,hint)};
 
 /* ---------- the business day ---------- */
-const rent=()=>12+6*S.lvl+loc().rent;
-const custCount=()=>Math.round(6+1.5*S.lvl+2*S.upg.sign+loc().cust+(S.tour?TIERS.find(t=>t.k===S.tour.t).cust:0));
+const wages=()=>Object.keys(STAFF).reduce((a,k)=>a+(S.staff[k]?STAFF[k].w:0),0);
+const rent=()=>BAL.rent0+BAL.rent1*S.lvl+loc().rent;
+const relDay=()=>SETS.find(s=>s.rel>1&&s.rel===S.day);
+const custCount=()=>Math.round((8+1.5*S.lvl+2*S.upg.sign+loc().cust+(S.tour?TIERS.find(t=>t.k===S.tour.t).cust:0)+(relDay()?8:0))*(S.wx?S.wx.c:1));
 function say(e){feed.push(e);if(e.who)sceneCust(e.who,e.bub,e.bc);if(tab==="counter")render();return e}
-function ask(e){return new Promise(res=>{pending={e,res};say(e);if(tab!=="counter")render(1)})}
+function ask(e){if(S.staff.clerk&&e.auto){const b=e.btns.find(b=>b[1]===e.auto);e.btns=null;e.done="Your clerk: "+b[0].toLowerCase()+".";say(e);return sleep(260).then(()=>e.auto)}
+  return new Promise(res=>{pending={e,res};say(e);if(tab!=="counter")render(1)})}
 A.ans=d=>{if(!pending)return;const p=pending;pending=null;p.e.done=p.e.btns.find(b=>b[1]===d.v)[3]||"";p.e.btns=null;p.res(d.v);render(1)};
-function sellItem(it,price){S.inv=S.inv.filter(i=>i!==it);money(price);D.single+=price;D.singleN++;gainXp(1+price/8);snd("cash")}
-async function customer(focus){const who=pick(NAMES),x=rnd(),LC=loc();
-  if(x<.82-LC.pk){const cs=inSt("case");if(!cs.length){say({who,bub:"Empty?",bc:"bad",html:"looks at the empty case and leaves."});return bulkGrab(who)}
-    const fm=focus?cs.filter(i=>CARDS[i.k].el.k===focus):[],hot=fm.length&&rnd()<.7,it=wpick(hot?fm:cs,i=>Math.pow(S.dem[CARDS[i.k].el.k],2)),c=CARDS[it.k],v=val(it),wtp=v*rnd(.72,1.28)*(1+.015*S.lvl)*(hot?1.2:1)*LC.wtp*Math.pow(S.dem[c.el.k],.6)*(it.g&&LC.k==="arcade"?1.1:1),mini=cardH(c,it);
+function sellItem(it,price){S.inv=S.inv.filter(i=>i!==it);money(price);D.single+=price;D.singleN++;st("sold");gainXp(1+Math.sqrt(price)/2);snd("cash")}
+async function customer(focus){const who=pick(NAMES),x=rnd(),LC=loc(),W=S.wx||{},pk=Math.min(.6,LC.pk+(W.pk||0)+(relDay()?.2:0));
+  if(x<.82-pk){const cs=inSt("case");if(!cs.length){say({who,bub:"Empty?",bc:"bad",html:"looks at the empty case and leaves."});return bulkGrab(who)}
+    const fm=focus?cs.filter(i=>CARDS[i.k].el.k===focus):[],hot=fm.length&&rnd()<.7,it=wpick(hot?fm:cs,i=>Math.pow(S.dem[CARDS[i.k].el.k],2)),c=CARDS[it.k],v=val(it),wtp=v*rnd(BAL.wlo,BAL.whi)*(1+.015*S.lvl)*(hot?1.2:1)*LC.wtp*(W.w||1)*(hype(c.set)?1.15:1)*Math.pow(S.dem[c.el.k],.6)*(it.g&&LC.k==="arcade"?1.1:1),mini=cardH(c,it);
+    if(it.fake&&it.p<=wtp*1.3&&rnd()<.5){S.inv=S.inv.filter(i=>i!==it);S.xp=Math.max(0,S.xp-8);snd("no");say({who,bub:"It's fake!",bc:"bad",card:mini,html:`holds <b>${c.name}</b> up to the light. <b>"This is a counterfeit."</b> It goes in the bin and word gets around.`});return}
     if(it.p<=wtp||(it.p<=wtp*1.3&&(it.p<1||priceRound(wtp)>=it.p))){sellItem(it,it.p);say({who,bub:"+"+fmt(it.p),bc:"good",card:mini,html:`buys <b>${c.name}</b>${it.p<v*.8?" and can't believe the price":""}. <span class="tag">+${fmt(it.p)}</span>`})}
     else if(it.p<=wtp*1.3){const off=Math.max(.05,priceRound(wtp));
-      const a=await ask({who,bub:"Take "+fmt(off)+"?",card:mini,html:`wants <b>${c.name}</b> but ${fmt(it.p)} is a stretch. <b>"Would you take ${fmt(off)}?"</b><div class="sub">Market ${fmt(v)}</div>`,btns:[["Take "+fmt(off),"y","",""],["Hold firm","n","ghost",""]]});
+      const a=await ask({who,bub:"Take "+fmt(off)+"?",card:mini,html:`wants <b>${c.name}</b> but ${fmt(it.p)} is a stretch. <b>"Would you take ${fmt(off)}?"</b><div class="sub">Market ${fmt(v)}</div>`,btns:[["Take "+fmt(off),"y","",""],["Hold firm","n","ghost",""]],auto:off>=v*.92?"y":"n"});
       if(!S.inv.includes(it))return;
       if(a==="y"){sellItem(it,off);say({who,bub:"Deal!",bc:"good",html:`shakes on it. <span class="tag">+${fmt(off)}</span>`})}
       else if(rnd()<.3){sellItem(it,it.p);say({who,bub:"Fine…",bc:"good",html:`sighs and pays full price. <span class="tag">+${fmt(it.p)}</span>`})}
@@ -644,40 +715,75 @@ async function customer(focus){const who=pick(NAMES),x=rnd(),LC=loc();
     else say({who,bub:"Too steep!",bc:"bad",card:mini,html:`checks the sticker on <b>${c.name}</b> and laughs. <span class="sub">${fmt(it.p)} against a ${fmt(v)} market.</span>`});
     return bulkGrab(who)}
   if(x<.82){const av=unlocked().filter(s=>S.sell[s.k]&&S.packs[s.k]>0);if(!av.length)return say({who,bub:"No packs?",bc:"bad",html:"wanted sealed packs. You had none on the counter."});
-    const s=pick(av),n=Math.min(S.packs[s.k],1+Math.floor(rnd(3))),t=n*s.retail;S.packs[s.k]-=n;money(t);D.pack+=t;D.packN+=n;gainXp(n*.6);snd("cash");
+    const hs=av.find(hype),s=hs&&rnd()<.75?hs:pick(av),n=Math.min(S.packs[s.k],1+Math.floor(rnd(3))),t=n*retail(s);S.packs[s.k]-=n;money(t);D.pack+=t;D.packN+=n;gainXp(n*.6);snd("cash");
     return say({who,bub:"+"+fmt(t),bc:"good",html:`buys ${n} ${s.n} pack${n>1?"s":""}. <span class="tag">+${fmt(t)}</span>`})}
-  const s=rnd()<.12?SETBY.op:pick(unlocked()),y=rnd(),c=pick(BYSET[s.k].filter(c=>c.r===(y<.72?"R":y<.96?"H":"S"))),cond=Math.round(rnd(3,10)),it={k:c.k,cond},v=val(it),askP=Math.max(.25,priceRound(v*rnd(.4,.92)));
+  const fake=rnd()<BAL.fake,s=rnd()<.12?SETBY.op:pick(unlocked()),y=rnd(),c=pick(BYSET[s.k].filter(c=>c.r===(fake?(y<.7?"H":"S"):y<.72?"R":y<.96?"H":"S"))),cond=Math.round(fake?rnd(7,10):rnd(3,10)),it={k:c.k,cond},v=val(it),askP=Math.max(.25,priceRound(v*(fake?rnd(.3,.62):rnd(.4,.92))));
   if(S.cash<askP)return say({who,bub:"Can't pay?",bc:"bad",html:`wanted to sell you a ${c.name}. You couldn't cover ${fmt(askP)}.`});
-  const a=await ask({who,bub:"Selling!",card:cardH(c,it),html:`slides a <b>${c.name}</b> across the counter. <b>"${fmt(askP)} and it's yours."</b><div class="sub">Looks ${brk(cond)} · market ${fmt(v)} · ${s.n}</div>`,btns:[["Buy for "+fmt(askP),"y","",""],["Pass","n","ghost","You passed."]]});
-  if(a==="y"&&S.cash>=askP){money(-askP);D.spent+=askP;addItem(c.k,cond);say({who,bub:"Thanks!",bc:"good",html:`takes the cash. ${c.name} is in your backroom. <span class="tag hot">-${fmt(askP)}</span>`})}}
+  const tell=fake&&rnd()<Math.min(.95,.12+.2*S.upg.loupe+(S.staff.grader?.5:0)),card=cardH(c,it),buyB=["Buy for "+fmt(askP),"y","",""],passB=["Pass","n","ghost","You passed."];
+  let a=await ask({who,bub:"Selling!",card,html:`slides a <b>${c.name}</b> across the counter. <b>"${fmt(askP)} and it's yours."</b><div class="sub">Looks ${brk(cond)} · market ${fmt(v)} · ${s.n}</div>${tell?`<div><b>Something's off:</b> the print dots look wrong under your loupe.</div>`:""}`,btns:S.grades>0?[buyB,["Inspect","i","ghost",""],passB]:[buyB,passB],auto:tell||askP>v*.6?"n":"y"});
+  if(a==="i"){S.grades--;if(fake){st("fake");save();return say({who,bub:"Uh…",bc:"bad",html:`snatches the card back when a proper look shows a <b>counterfeit</b>, and leaves in a hurry.`})}
+    a=await ask({who,card,html:`It checks out as genuine. Still ${fmt(askP)}.`,btns:[buyB,passB]})}
+  if(a==="n"&&tell)st("fake");
+  if(a==="y"&&S.cash>=askP){money(-askP);D.spent+=askP;const[ni]=addItem(c.k,cond);if(fake)ni.fake=1;say({who,bub:"Thanks!",bc:"good",html:`takes the cash. ${c.name} is in your backroom. <span class="tag hot">-${fmt(askP)}</span>`})}}
+async function lifter(){const cs=inSt("case");if(!cs.length)return;const who=pick(NAMES),thief=rnd()<.75;
+  const a=await ask({who,bub:"…",html:`has been hovering by the case in a very big coat for ten minutes.`,btns:[["Confront","y","",""],["Let it go","n","ghost",""]],auto:"y"});
+  if(a==="y"){if(thief){gainXp(3);say({who,bub:"!!",bc:"bad",html:`drops a card back on the counter and bolts. Nothing lost.`})}else{S.xp=Math.max(0,S.xp-6);say({who,bub:"Rude!",bc:"bad",html:`was only deciding what to buy, and leaves offended. That costs you some goodwill.`})}}
+  else if(thief){const it=pick(cs);S.inv=S.inv.filter(i=>i!==it);D.stolen+=val(it);snd("no");say({who,html:`slips out. Later you notice <b>${CARDS[it.k].name}</b> is missing from the case. <span class="tag hot">-${fmt(val(it))}</span>`})}
+  else say({who,html:`eventually buys nothing and leaves.`})}
 function bulkGrab(who){const bk=inSt("bulk");if(!bk.length||rnd()>.45)return;const n=Math.min(bk.length,1+Math.floor(rnd(4)));let t=0;
   for(let i=0;i<n;i++){const it=pick(inSt("bulk"));t+=Math.max(.05,val(it)*.6);S.inv=S.inv.filter(x=>x!==it)}
   t=Math.round(t*100)/100;money(t);D.bulk+=t;D.bulkN+=n;gainXp(n*.3);say({who,bub:"+"+fmt(t),bc:"good",html:`digs ${n} card${n>1?"s":""} out of the bulk bin. <span class="tag">+${fmt(t)}</span>`})}
+let duelS=null;
+function duel(who,T){return new Promise(res=>{const hand=S.inv.filter(i=>i.st==="case"||i.st==="box").sort((a,b)=>CARDS[b.k].pow-CARDS[a.k].pow).slice(0,4).map(i=>CARDS[i.k]),pool=unlocked().flatMap(s=>BYSET[s.k]);
+  duelS={who,res,hand,opp:[...{locals:"UUR",champ:"RRH",regional:"RHS"}[T.k]].map(r=>pick(pool.filter(c=>c.r===r))),rd:0,sc:[0,0],last:null};renderDuel()})}
+function renderDuel(){const d=duelS,over=d.sc[0]>=2||d.sc[1]>=2||d.rd>=3,o=d.opp[Math.min(d.rd,2)],L=d.last;
+  sheet(`<h2>Exhibition match</h2><p class="sub">Best of three. Higher power takes the round, with a little luck on top. Ember › Grove › Volt › Tide › Shade › Ember: beating their type is worth +50.</p>
+  <div class="row"><span class="tag" style="font-size:14px">You ${d.sc[0]}</span><span class="tag hot" style="font-size:14px">${d.who} ${d.sc[1]}</span></div>
+  ${L?`<div class="panel"><div class="row"><div style="width:28%">${cardH(L.m)}</div><div class="grow" style="text-align:center"><div class="num" style="font-size:20px">${L.mp} : ${L.op}</div><b class="${L.w?"up":"down"}">${L.w?"Round to you":"Round to "+d.who}</b></div><div style="width:28%">${cardH(L.o)}</div></div></div>`:""}
+  ${over?`<h2>${d.sc[0]>d.sc[1]?"The house deck wins!":"Beaten fair and square"}</h2><button class="btn big" data-a="duelend">Back to the shop</button>`:
+   `<h3>${d.who} plays</h3><div class="row"><div style="width:34%">${cardH(o)}</div><div class="grow sub"><b>${o.name}</b><br>Power ${o.pow} · ${o.el.n}<br>${o.el.n} beats ${ELS.find(e=>e.k===BEATS[o.el.k]).n}</div></div><h3>Pick your card</h3><div class="grid four">${d.hand.map((c,i)=>c?`<button class="cell" data-a="duelpick" data-i="${i}">${cardH(c)}<span class="cap">${c.pow}${BEATS[c.el.k]===o.el.k?" +50":""}</span></button>`:`<div class="cell"><span class="card blank"><span class="in">–</span></span></div>`).join("")}</div>`}`)}
+A.duelpick=x=>{const d=duelS;if(!d)return;const m=d.hand[+x.i],o=d.opp[d.rd];if(!m||!o)return;d.hand[+x.i]=null;
+  const mp=Math.round(m.pow+(BEATS[m.el.k]===o.el.k?50:0)+rnd(40)),op=Math.round(o.pow+(BEATS[o.el.k]===m.el.k?50:0)+rnd(40)),w=mp>=op;d.sc[w?0:1]++;d.rd++;d.last={m,o,mp,op,w};snd(w?"rare":"no");renderDuel()};
+A.duelend=()=>{const d=duelS;if(!d)return;duelS=null;$("#sheet").classList.remove("on");$("#sheet").innerHTML="";d.res(d.sc[0]>d.sc[1])};
 async function tourney(){const T=TIERS.find(t=>t.k===S.tour.t),el=ELS.find(e=>e.k===S.tour.el),pl=NAMES.slice().sort(()=>rnd()-.5).slice(0,4),inc=T.players*T.fee;
   say({html:`<b>${T.n}</b> kicks off. ${T.players} players, ${el.n} format, tables full.`});await sleep(900);
   const w1=pick([pl[0],pl[1]]),w2=pick([pl[2],pl[3]]),ch=pick([w1,w2]);
   say({html:`<div class="bracket">SEMI 1 &nbsp;${pl[0]} vs ${pl[1]} → <b>${w1}</b><br>SEMI 2 &nbsp;${pl[2]} vs ${pl[3]} → <b>${w2}</b><br>FINAL &nbsp;&nbsp;${w1} vs ${w2} → <b>${ch}</b></div>`});await sleep(1100);
-  money(inc);D.tour+=inc;gainXp(T.xp);snd("holo");
-  say({who:ch,bub:"Champion!",bc:"good",html:`takes the trophy and ${S.tour.n} prize packs. Entry fees are in the till. <span class="tag">+${fmt(inc)}</span>`});await sleep(700);return el.k}
-A.open=async()=>{if(running)return;running=true;feed=[];D={single:0,singleN:0,pack:0,packN:0,bulk:0,bulkN:0,tour:0,spent:0,start:S.cash};const n=custCount();let focus=null;render();
-  say({html:"You flip the sign to OPEN."});
+  money(inc);D.tour+=inc;gainXp(T.xp);snd("holo");if(T.k==="champ")st("champ");
+  say({who:ch,bub:"Champion!",bc:"good",html:`takes the trophy and ${S.tour.n} prize packs. Entry fees are in the till. <span class="tag">+${fmt(inc)}</span>`});await sleep(700);
+  if(S.inv.filter(i=>i.st==="case"||i.st==="box").length>=3){const b=Math.round(inc*.3),a=await ask({who:ch,bub:"Play me!",html:`challenges the house deck to an exhibition match. Win and the crowd tips in ${fmt(b)}.`,btns:[["Play","y","",""],["Skip","n","ghost","You wave it off."]]});
+    if(a==="y"){if(await duel(ch,T)){money(b);D.tour+=b;gainXp(15);st("duel");snd("holo");say({html:`The house deck wins and the room erupts. <span class="tag">+${fmt(b)}</span>`})}else say({html:"The champion takes the exhibition too. Good show anyway."})}}
+  return el.k}
+A.open=async()=>{if(running)return;running=true;feed=[];D={single:0,singleN:0,pack:0,packN:0,bulk:0,bulkN:0,tour:0,spent:0,stolen:0,start:S.cash};const n=custCount();let focus=null;render();
+  say({html:"You flip the sign to OPEN."+(S.wx?` ${S.wx.n}. ${S.wx.d}`:"")+(relDay()?` It's release day for ${relDay().n} and there's a queue outside.`:"")});
   if(S.tour)focus=await tourney();
-  for(let i=0;i<n;i++){await sleep(720);await customer(focus)}
-  await sleep(600);running=false;sceneCust(null);const r=rent();money(-r);S.tour=null;save();
+  const lift=rnd()<THEFT[loc().k]?Math.floor(rnd(n)):-1;
+  for(let i=0;i<n;i++){await sleep(S.staff.clerk?330:720);if(i===lift)await lifter();else await customer(focus)}
+  await sleep(600);running=false;sceneCust(null);const r=rent(),w=wages();money(-r-w);S.tour=null;S.st.bestDay=Math.max(S.st.bestDay||0,D.singleN);save();
   const net=S.cash-D.start;
-  say({html:`<h3>Day ${S.day} takings</h3><div class="kv"><span>Singles sold (${D.singleN})</span><b class="num">${fmt(D.single)}</b></div><div class="kv"><span>Sealed packs (${D.packN})</span><b class="num">${fmt(D.pack)}</b></div><div class="kv"><span>Bulk bin (${D.bulkN})</span><b class="num">${fmt(D.bulk)}</b></div>${D.tour?`<div class="kv"><span>Tournament entry</span><b class="num">${fmt(D.tour)}</b></div>`:""}${D.spent?`<div class="kv"><span>Cards bought</span><b class="num down">-${fmt(D.spent)}</b></div>`:""}<div class="kv"><span>Rent</span><b class="num down">-${fmt(r)}</b></div><div class="kv"><span><b>Net</b></span><b class="num ${net>=0?"up":"down"}">${net>=0?"+":""}${fmt(net)}</b></div><button class="btn big" data-a="next" style="margin-top:10px">Start day ${S.day+1}</button>`})};
-A.next=()=>{if(running)return;S.day++;feed=[];D=null;S.mktP={...S.mkt};S.demP={...S.dem};
+  say({html:`<h3>Day ${S.day} takings</h3><div class="kv"><span>Singles sold (${D.singleN})</span><b class="num">${fmt(D.single)}</b></div><div class="kv"><span>Sealed packs (${D.packN})</span><b class="num">${fmt(D.pack)}</b></div><div class="kv"><span>Bulk bin (${D.bulkN})</span><b class="num">${fmt(D.bulk)}</b></div>${D.tour?`<div class="kv"><span>Tournament</span><b class="num">${fmt(D.tour)}</b></div>`:""}${D.spent?`<div class="kv"><span>Cards bought</span><b class="num down">-${fmt(D.spent)}</b></div>`:""}${D.stolen?`<div class="kv"><span>Stolen stock</span><b class="num down">${fmt(D.stolen)} gone</b></div>`:""}<div class="kv"><span>Rent</span><b class="num down">-${fmt(r)}</b></div>${w?`<div class="kv"><span>Wages</span><b class="num down">-${fmt(w)}</b></div>`:""}<div class="kv"><span><b>Net</b></span><b class="num ${net>=0?"up":"down"}">${net>=0?"+":""}${fmt(net)}</b></div><button class="btn big" data-a="next" style="margin-top:10px">Start day ${S.day+1}</button>`})};
+A.next=()=>{if(running)return;S.day++;feed=[];D=null;S.morn=[];S.mktP={...S.mkt};S.demP={...S.dem};
   ELS.forEach(e=>{const d=Math.pow(S.dem[e.k]*Math.exp((rnd()-.5)*.5),.88);S.dem[e.k]=Math.min(1.7,Math.max(.5,d))});
   for(const k in CARDS){let m=(S.mkt[k]||1)*Math.exp((rnd()-.5)*.14);m=Math.pow(m,.96);S.mkt[k]=Math.min(2.6,Math.max(.45,m))}
-  const pool=unlocked().flatMap(s=>BYSET[s.k]).filter(c=>"RHS".includes(c.r)),c=pick(pool),up=rnd()<.65,f=up?rnd(1.3,1.7):rnd(.6,.8);
+  const pool=unlocked().flatMap(s=>BYSET[s.k]).filter(c=>"RHS".includes(c.r)),c=pick(pool),up=rnd()<.6,f=up?rnd(1.3,1.7):rnd(.6,.8);
   S.mkt[c.k]=Math.min(2.6,Math.max(.45,(S.mkt[c.k]||1)*f));S.news={k:c.k,up,pct:Math.round(Math.abs(f-1)*100)};
+  S.wx=rnd()<.5?null:pick(WX);
+  const rs=relDay();if(rs){BYSET[rs.k].forEach(c=>S.mkt[c.k]=Math.min(2.6,(S.mkt[c.k]||1)*1.2));S.morn.push(`<b>${rs.n}</b> is out today. Expect a queue, hype prices on sealed, and a 20-pack daily allocation.`)}
+  S.inv.filter(i=>i.st==="auc").forEach(it=>{if(--it.ad>0)return;S.inv=S.inv.filter(i=>i!==it);const c=CARDS[it.k],v=val(it);
+    if(it.fake){S.morn.push(`The auction house pulled <b>${c.name}</b>: it was a counterfeit.`);return}
+    const p=Math.round(v*rnd(.6,1.35)*Math.pow(S.dem[c.el.k],.5)*(it.g?1.1:1)*85)/100;money(p);st("auc");S.morn.push(`Auction closed: <b>${c.name}</b> paid out <b class="${p>=v?"up":"down"}">${fmt(p)}</b> after fees, against a ${fmt(v)} market.`)});
+  S.wants=S.wants.filter(w=>{if(--w.left>0)return true;S.morn.push(`${w.who} gave up waiting for ${CARDS[w.k].name}.`);return false});
+  if(S.wants.length<2&&rnd()<.5){const wc=pick((rnd()<.12?BYSET.op:pool).filter(c=>"RH".includes(c.r)));if(wc&&!S.wants.some(w=>w.k===wc.k)){const who=pick(NAMES);S.wants.push({who,k:wc.k,left:4+Math.floor(rnd(3))});S.morn.push(`${who} is hunting a <b>${wc.name}</b> and will pay well over market.`)}}
   S.grades=gradeCap();S.deals=[genDeal(),genDeal(),genDeal()];
-  if(S.cash<8&&S.inv.length<3&&!unlocked().some(s=>S.packs[s.k])){money(40);toast("A regular spots you $40 to keep the lights on")}
+  if(S.staff.buyer){const d=genDeal();d.ask=Math.max(4,priceRound(d.ask*.85));d.title="Scout's find: "+d.title;S.deals.push(d)}
+  if(S.cash<-100){S.cash=25;S.xp=0;S.morn.push("<b>You were over $100 in the red.</b> A regular quietly settled the tab and left you $25. Your reputation takes the hit: progress to the next level is back to zero.")}
+  else if(S.cash<8&&S.inv.length<3&&!unlocked().some(s=>S.packs[s.k])){money(40);S.morn.push("A regular spots you $40 to keep the lights on.")}
   save();tab="counter";render()};
 
 /* ---------- boot ---------- */
-document.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!b||b.disabled)return;if(b.dataset.a==="close"||e.target.id!=="sheet")A[b.dataset.a]&&A[b.dataset.a](b.dataset)});
-$("#sheet").addEventListener("click",e=>{if(e.target.id==="sheet"&&!$("#gr"))A.close()});
+document.addEventListener("click",e=>{if(S&&!S.mute){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume()}catch(x){}}const b=e.target.closest("[data-a]");if(!b||b.disabled)return;if(b.dataset.a==="close"||e.target.id!=="sheet")A[b.dataset.a]&&A[b.dataset.a](b.dataset)});
+$("#sheet").addEventListener("click",e=>{if(e.target.id==="sheet"&&!$("#gr")&&!duelS)A.close()});
+setInterval(musicTick,120);
 function start(d){load(d);render();window.claude?.hot?.snapshot?.(()=>S)}
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 </script>
