@@ -56,14 +56,14 @@ button:focus-visible{outline:2.5px solid var(--sticker);outline-offset:2px}
 
 /* header */
 header{
-  display:flex;align-items:center;gap:10px;
-  padding:11px 16px 9px;
+  display:flex;align-items:center;gap:8px;
+  padding:11px 14px 9px;
   background:linear-gradient(180deg,#ffffff,#f3f6fb);
   border-bottom:1px solid var(--line-soft);
   position:relative;z-index:4;
 }
 .brand{
-  font:400 24px/1 var(--display);letter-spacing:.4px;color:var(--sticker);
+  font:400 24px/1 var(--display);letter-spacing:.4px;color:var(--sticker);white-space:nowrap;
   text-shadow:0 1.5px 0 rgba(23,66,168,.16);
 }
 .brand small{
@@ -79,7 +79,7 @@ header{
   display:flex;flex-direction:column;gap:5px;align-items:flex-end;
 }
 .bar{
-  width:76px;height:7px;border-radius:999px;background:var(--felt-lo);overflow:hidden;
+  width:54px;height:7px;border-radius:999px;background:var(--felt-lo);overflow:hidden;
   box-shadow:inset 0 1px 2px rgba(15,24,42,.12),0 1px 0 rgba(255,255,255,.8);
 }
 .bar i{
@@ -438,12 +438,12 @@ button.cell:active{transform:scale(.96)}
 
 /* segmented control */
 .seg{
-  display:grid;grid-auto-flow:column;grid-auto-columns:1fr;
+  display:grid;grid-auto-flow:column;grid-auto-columns:auto;
   background:var(--felt-lo);border-radius:12px;padding:3.5px;gap:2px;
   box-shadow:inset 0 1px 2px rgba(15,24,42,.1);
 }
 .seg button{
-  font:700 10.5px/1 var(--mono);padding:10px 3px;border-radius:9px;
+  font:700 10.5px/1 var(--mono);padding:10px 3px;border-radius:9px;white-space:nowrap;
   color:var(--mute);transition:background .16s,color .16s,box-shadow .16s;
 }
 .seg button.on{
@@ -805,6 +805,182 @@ function hash(s){let h=2166136261;for(const c of s)h=Math.imul(h^c.charCodeAt(0)
 const fmt=v=>(v<0?"-":"")+"$"+(Math.abs(v)>=100?Math.round(Math.abs(v)).toLocaleString("en-US"):Math.abs(v).toFixed(2));
 function priceRound(v){if(v<1)return Math.max(.05,Math.round(v*20)/20);if(v<20)return Math.round(v*4)/4;if(v<100)return Math.round(v);return Math.round(v/5)*5}
 
+/* ---------- language ---------- */
+let LANG="en";try{LANG=localStorage.getItem("packrat-lang")||((navigator.language||"").toLowerCase().startsWith("de")?"de":"en")}catch(e){}
+const DE={
+ /* data tables */
+ "Ember":"Glut","Tide":"Flut","Grove":"Hain","Volt":"Volt","Shade":"Schatten",
+ "Hot":"Heiß","Strong":"Stark","Steady":"Stabil","Slow":"Flau","Cold":"Kalt",
+ "Counter":"Tresen","Packs":"Packs","Stock":"Bestand","Deals":"Ankauf","Events":"Turniere",
+ "OFF":"AUS","ALL":"ALLES","SFX":"SFX",
+ "Friday Locals":"Freitagsturnier","Store Championship":"Ladenmeisterschaft","Regional Open":"Regional Open",
+ "Bigger display case":"Größere Vitrine","+4 case slots":"+4 Plätze in der Vitrine",
+ "Better grading loupe":"Bessere Grading-Lupe","+2 gradings a day":"+2 Gradings pro Tag",
+ "Street signage":"Schild an der Straße","+2 customers a day":"+2 Kunden pro Tag",
+ "Back-alley unit":"Hinterhof-Laden","Cheap and quiet. Only people who know, know.":"Billig und ruhig. Hierher findet nur, wer den Laden kennt.",
+ "High Street":"Einkaufsstraße","Steady walk-ins and a proper shop window.":"Stetige Laufkundschaft und ein richtiges Schaufenster.",
+ "University Quarter":"Univiertel","Competitive players who want singles and pay for them.":"Turnierspieler, die Einzelkarten suchen und dafür zahlen.",
+ "Riverside Mall":"Fluss-Center","Huge footfall. Mostly kids and parents after sealed packs.":"Riesiger Andrang. Vor allem Kinder und Eltern, die Packs wollen.",
+ "Collectors' Arcade":"Sammlerpassage","Fewer people, deep pockets. Slabs and chase cards fly.":"Weniger Leute, volle Geldbeutel. Slabs und Chase-Karten gehen weg wie nichts.",
+ "Counter clerk":"Verkäufer am Tresen","Handles haggles, walk-in sellers and loiterers by sensible rules, and the day runs at double speed.":"Regelt Feilschen, Verkäufer und Herumlungerer nach vernünftigen Regeln, und der Tag läuft doppelt so schnell.",
+ "Grading tech":"Grading-Experte","+3 gradings a day and spots most counterfeits at the counter.":"+3 Gradings pro Tag und erkennt die meisten Fälschungen schon am Tresen.",
+ "Collection scout":"Sammlungs-Scout","Finds a fourth collection every morning, already talked down 15%.":"Findet jeden Morgen eine vierte Sammlung, schon um 15% heruntergehandelt.",
+ "Rain all day":"Dauerregen","Fewer people out.":"Weniger Leute unterwegs.",
+ "Payday":"Zahltag","Wallets are open.":"Das Geld sitzt locker.",
+ "School holiday":"Schulferien","Kids everywhere, and they want packs.":"Überall Kinder, und sie wollen Packs.",
+ "Dead quiet":"Totenstille","Big match on TV tonight.":"Heute Abend läuft das große Spiel im Fernsehen.",
+ "Pull a holo":"Zieh eine Holo","Pull a secret rare":"Zieh eine Secret Rare","Grade a gem mint 10":"Grade eine Gem Mint 10",
+ "Sell 10 singles in one day":"Verkaufe 10 Einzelkarten an einem Tag","Hold $1,000 in cash":"Habe $1,000 in der Kasse","Hold $10,000 in cash":"Habe $10,000 in der Kasse",
+ "Complete Kindle Coast in the binder":"Vervollständige Kindle Coast im Sammelordner","Fill 3 wish-list requests":"Erfülle 3 Kartenwünsche","Catch a counterfeit":"Entlarve eine Fälschung",
+ "Move out of the alley":"Zieh aus dem Hinterhof aus","Win a house-deck match":"Gewinne ein Match mit dem Ladendeck","Sell 3 cards at auction":"Verkaufe 3 Karten per Auktion",
+ "Host a Store Championship":"Richte eine Ladenmeisterschaft aus","Reach shop level 5":"Erreiche Laden-Level 5","Find an Old Print holo or secret":"Finde eine Holo oder Secret aus Old Print",
+ "Open in the Collectors' Arcade":"Eröffne in der Sammlerpassage",
+ "Centering":"Zentrierung","Corners":"Ecken","Edges":"Kanten","Surface":"Oberfläche",
+ "Garage sale shoebox":"Schuhkarton vom Flohmarkt","Flooded-basement binder":"Ordner aus dem feuchten Keller","Rubber-banded brick":"Stapel mit Gummiband","Schoolyard leftovers":"Reste vom Schulhof",
+ "Smells faintly of smoke. Corners have seen things.":"Riecht leicht nach Rauch. Die Ecken haben einiges erlebt.","Played hard, no sleeves, loved a lot.":"Viel gespielt, ohne Hüllen, heiß geliebt.","Seller says \"they're just old cards\".":"Der Verkäufer sagt: \"Sind doch nur alte Karten.\"",
+ "Attic find":"Dachbodenfund","Ex-player's trade binder":"Tauschordner eines Ex-Spielers","Estate lot":"Nachlass","Closet clear-out":"Schrank ausgemistet",
+ "A mix of sleeved hits and loose bulk.":"Eine Mischung aus Hits in Hüllen und losem Bulk.","Half a binder, half a lunchbox.":"Halb Ordner, halb Brotdose.","Sorted by color, not by value.":"Nach Farbe sortiert, nicht nach Wert.",
+ "Collector's sleeved lot":"Sammlerposten in Hüllen","Pack-fresh binder":"Packfrischer Ordner","Retired judge's collection":"Sammlung eines Ex-Schiedsrichters",
+ "Double-sleeved since day one.":"Vom ersten Tag an doppelt gesleevt.","Kept in a dry box. Seller knows what they have.":"Trocken gelagert. Der Verkäufer weiß, was er hat.","Straight from pack to sleeve.":"Direkt aus dem Pack in die Hülle.",
+ "Scout's find: ":"Fund des Scouts: ",
+ /* toasts */
+ "Goal done: {} · +{}":"Ziel erreicht: {0} · +{1}","Shop level {}!":"Laden-Level {0}!","{} packs unlocked.":"{0}-Packs freigeschaltet.","{} unlocked.":"{0} freigeschaltet.",
+ "{} installed":"{0} eingebaut","Fresh stickers on everything":"Alles neu ausgepreist","{} cards tossed in the bulk bin":"{0} Karten in die Bulk-Kiste geworfen",
+ "Three auctions are already running":"Es laufen schon drei Auktionen","Listed. Bidding closes in 3 days":"Eingestellt. Die Auktion endet in 3 Tagen","{} starts today":"{0} fängt heute an",
+ "{} is thrilled · +{}":"{0} ist begeistert · +{1}","Boxes packed. Welcome to {}!":"Kisten gepackt. Willkommen: {0}!","The case is full":"Die Vitrine ist voll",
+ "{} takes {}":"{0} nimmt {1}","{} is insulted and pulls the listing":"{0} ist beleidigt und zieht das Angebot zurück","{} is on for tonight":"{0} steigt heute Abend",
+ /* cards and header */
+ "NEW":"NEU","OPEN":"OFFEN","CLOSED":"ZU","DAY {}":"TAG {0}",
+ /* market board */
+ "TODAY":"HEUTE","RELEASE":"RELEASE","SOON":"BALD",
+ "<b>{}</b> hits the street today. Queue outside, sealed sells at a 40% premium.":"<b>{0}</b> erscheint heute. Draußen steht eine Schlange, Packs gehen mit 40% Aufschlag weg.",
+ "<b>{}</b> releases in {}. Keep cash free: you get 20 packs a day.":"Noch {1} bis zum Release von <b>{0}</b>. Halte Geld bereit: Du bekommst 20 Packs pro Tag.",
+ "Market demand":"Nachfrage",
+ "Hot types get picked out of the case first and buyers pay over market for them. Cold types need a keener sticker.":"Gefragte Typen gehen zuerst aus der Vitrine, und Käufer zahlen dafür über Marktwert. Flaue Typen brauchen einen schärferen Preis.",
+ "<b>{}</b> is <span class=\"up num\">up {}%</span> after a big tournament finish.":"<b>{0}</b> liegt <span class=\"up num\">{1}% im Plus</span> nach einem starken Turnierergebnis.",
+ "<b>{}</b> is <span class=\"down num\">down {}%</span> after a reprint rumor.":"<b>{0}</b> liegt <span class=\"down num\">{1}% im Minus</span> nach einem Reprint-Gerücht.",
+ "Movers today":"Bewegung heute",
+ /* counter */
+ "Shop's open":"Der Laden ist offen","Closing time":"Ladenschluss",
+ "Your shop, your rules":"Dein Laden, deine Regeln",
+ "Rip packs for stock, put the good pulls in the display case, price them, then open the doors. Rent is due every night.":"Öffne Packs für deinen Bestand, leg die guten Karten in die Vitrine, preise sie aus und schließ dann den Laden auf. Die Miete ist jeden Abend fällig.",
+ "Overnight":"Über Nacht","Wish list":"Kartenwünsche",
+ "<b>{}</b> wants <b>{}</b>":"<b>{0}</b> sucht <b>{1}</b>","{} · pays 150% of market · {} left":"{0} · zahlt 150% vom Marktwert · noch {1}",
+ "Not in stock":"Nicht auf Lager","in the case":"in der Vitrine","sealed for sale":"Packs im Verkauf","in bulk bin":"im Bulk",
+ "Tonight":"Heute Abend","{}, {} format. {} cards will be in demand.":"{0}, Format {1}. {2}-Karten werden gefragt sein.",
+ "Open the shop":"Laden öffnen","About {} customers today · rent {}":"Etwa {0} Kunden heute · Miete {1}"," · wages {}":" · Löhne {0}",
+ "Location":"Standort","Move":"Umziehen","Staff":"Personal","Let go":"Entlassen","{} a day.":"{0} pro Tag.","Level {}":"Level {0}","Hire · {}":"Einstellen · {0}",
+ "Shop upgrades":"Ausbau"," · owned {}/4":" · {0}/4 gekauft","Maxed":"Maximum",
+ "Goals ({}/{} done)":"Ziele ({0}/{1} erreicht)","Open the binder ({}/{} found)":"Sammelordner öffnen ({0}/{1} gefunden)",
+ /* packs */
+ "Sealed product":"Packs",
+ "Sell them sealed for a sure margin, or rip them and chase the hit. Five cards a pack, one rare or better.":"Verkauf sie verschlossen für eine sichere Marge, oder reiß sie auf und jag den Hit. Fünf Karten pro Pack, eine davon Rare oder besser.",
+ "Out of print for 20 years. Only turns up in collections on the Deals tab.":"Seit 20 Jahren vergriffen. Taucht nur in Sammlungen im Reiter Ankauf auf.",
+ "Ships at shop level {}, or on its street date, day {}.":"Lieferbar ab Laden-Level {0} oder zum Release an Tag {1}.",
+ "You have <b class=\"num\">{}</b> · sells sealed at {}":"Du hast <b class=\"num\">{0}</b> · verschlossen für {1}"," · release allocation: {} left today":" · Release-Kontingent: heute noch {0}",
+ "Buy 1":"1 kaufen","Box of 10 · {}":"10er-Box · {0}","Rip a pack":"Pack öffnen","Rip 5":"5 öffnen",
+ "On the counter for sale":"Liegt zum Verkauf aus","Held back from customers":"Für Kunden zurückgehalten",
+ /* stock */
+ "Singles":"Einzelkarten","Case {}/{}":"Vitrine {0}/{1}","Back {}":"Lager {0}","Bulk {}":"Bulk {0}","Auction {}":"Auktion {0}",
+ "Customers only buy singles from the case. An orange sticker means you're 30% or more over market.":"Kunden kaufen Einzelkarten nur aus der Vitrine. Ein oranges Preisschild heißt: Du liegst 30% oder mehr über Marktwert.",
+ "The case is empty.":"Die Vitrine ist leer.","Move cards in from the backroom, or let the shop pick your best ones.":"Hol Karten aus dem Lager, oder lass den Laden deine besten aussuchen.",
+ "Fill the case with my best cards":"Vitrine mit meinen besten Karten füllen","Re-sticker everything at market +10%":"Alles neu auspreisen: Marktwert +10%",
+ "{} of {} gradings left today. Tap a card to price, grade or move it.":"Heute noch {0} von {1} Gradings. Tippe eine Karte an, um sie auszupreisen, zu graden oder umzulagern.",
+ "Send commons and uncommons to the bulk bin":"Commons und Uncommons in die Bulk-Kiste",
+ "+ {} more low-value cards":"+ {0} weitere Karten mit geringem Wert","Nothing back here.":"Hier hinten ist nichts.","Rip some packs or buy a collection.":"Öffne ein paar Packs oder kauf eine Sammlung.",
+ "Browsers dig through the bin and pay 60% of market. No pricing needed. Worth {} in total.":"Stöberer wühlen sich durch die Kiste und zahlen 60% vom Marktwert. Auspreisen ist nicht nötig. Insgesamt {0} wert.",
+ "+ {} more":"+ {0} weitere",
+ "Online auctions run three days and take a 15% fee. Results swing from 60% to 135% of market, better when the type is in demand. Up to three at once, for cards worth $5 or more.":"Online-Auktionen laufen drei Tage und kosten 15% Gebühr. Der Erlös schwankt zwischen 60% und 135% vom Marktwert und ist besser, wenn der Typ gefragt ist. Bis zu drei gleichzeitig, für Karten ab $5 Wert.",
+ "{}d left":"noch {0} T.","No auctions running.":"Keine Auktion aktiv.","Open a card from the case or the backroom and choose List at auction.":"Öffne eine Karte aus der Vitrine oder dem Lager und wähle Per Auktion verkaufen.",
+ /* deals */
+ "Collections for sale":"Sammlungen im Angebot","You see three cards off the top. The rest is a gamble. New listings every morning.":"Du siehst die obersten drei Karten. Der Rest ist Glückssache. Jeden Morgen gibt es neue Angebote.",
+ "{} · {} cards":"{0} · {1} Karten","unseen":"verdeckt","Buy it":"Kaufen","Offer {}":"{0} bieten",
+ "Nobody's selling right now.":"Gerade verkauft niemand.","Check back tomorrow morning.":"Schau morgen früh wieder rein.",
+ /* events */
+ "Tournaments":"Turniere","Players pay entry, you put up packs as prizes. They all shop afterwards, and they want cards in the format you pick.":"Spieler zahlen Startgeld, du stellst Packs als Preise. Danach kaufen alle ein, und sie wollen Karten im Format, das du wählst.",
+ "Scheduled for tonight":"Für heute Abend geplant","{} format · {} {} packs set aside as prizes":"Format {0} · {1} {2}-Packs als Preise zurückgelegt","Cancel and take the packs back":"Absagen und Packs zurücknehmen",
+ "Format":"Format","<b>The players need a breather.</b> Next event can run in {}.":"<b>Die Spieler brauchen eine Pause.</b> Noch {0} bis zum nächsten Turnier.",
+ "You hold {} {} cards in the case.":"Du hast {0} {1}-Karten in der Vitrine.","{} players · {} entry · +{} shoppers":"{0} Spieler · {1} Startgeld · +{2} Kunden",
+ "Unlocks at shop level {}.":"Ab Laden-Level {0}.","Prize support: {} sealed packs (you have {} {}).":"Preise: {0} Packs (du hast {1} {2}).","Schedule for tonight":"Für heute Abend ansetzen",
+ /* sheets */
+ "Goals":"Ziele","Each one pays a cash bonus the moment you hit it.":"Jedes Ziel zahlt sofort einen Bonus, sobald du es erreichst.","Market board":"Marktübersicht",
+ "Move the shop":"Mit dem Laden umziehen","A better address brings more people, or richer ones. The landlord wants more every night.":"Eine bessere Adresse bringt mehr Leute, oder reichere. Dafür will der Vermieter jeden Abend mehr.",
+ "YOU ARE HERE":"DU BIST HIER","customers a day":"Kunden pro Tag","what they'll pay":"Kaufkraft","rent a night":"Miete pro Nacht",
+ "{}% come for sealed packs, {}% for singles, the rest to sell.":"{0}% kommen für Packs, {1}% für Einzelkarten, der Rest will verkaufen.",
+ "Landlords here want a shop with level {} reputation.":"Vermieter hier wollen einen Laden mit Ruf auf Level {0}.","Move here · {}":"Hierher ziehen · {0}",
+ "Counterfeit":"Fälschung","Under the loupe the print pattern is wrong. This {} is a fake and goes in the bin. At least you caught it before a customer did.":"Unter der Lupe stimmt das Druckraster nicht. {0} ist eine Fälschung und wandert in den Müll. Immerhin hast du es vor einem Kunden gemerkt.",
+ "Lesson learned":"Lehrgeld gezahlt","Under the loupe":"Unter der Lupe","Slabbed and worth <b class=\"num\">{}</b> now.":"Im Slab und jetzt <b class=\"num\">{0}</b> wert.","Nice":"Stark",
+ "Condition":"Zustand","Market value":"Marktwert","Trend":"Trend","{} demand":"Nachfrage {0}","You own":"Du besitzt",
+ "At auction, {} to go.":"In der Auktion, noch {0}.","Expect roughly {} to {} after the 15% fee.":"Rechne mit etwa {0} bis {1} nach 15% Gebühr.","Pull the listing":"Auktion abbrechen",
+ "Your sticker":"Dein Preis","{}% of market":"{0}% vom Markt","Quick sale":"Schnell","Market":"Markt","Greedy":"Teuer",
+ "Grade it · $10 · {} left today":"Graden · $10 · heute noch {0}",
+ "A Near Mint card can come back anywhere from 7 to 10. A 10 sells for 3× raw, a 7 for less than raw.":"Eine Near-Mint-Karte kann mit 7 bis 10 zurückkommen. Eine 10 bringt das Dreifache der ungegradeten Karte, eine 7 weniger als ungegradet.",
+ "Grading a worn card rarely pays, but the slab makes the grade official.":"Eine abgenutzte Karte zu graden lohnt sich selten, aber der Slab macht die Note offiziell.",
+ "Put in the case":"In die Vitrine","To the backroom":"Ins Lager","Bulk bin":"Bulk-Kiste","List at auction · 3 days":"Per Auktion verkaufen · 3 Tage",
+ "The binder":"Der Sammelordner","Every card you've ever had in your hands.":"Jede Karte, die du je in der Hand hattest.",
+ "What a haul":"Was für ein Fang","Fair enough":"Geht in Ordnung","Ouch":"Autsch",
+ "{} cards for {}. Raw market value about <b class=\"num {}\">{}</b>. It's all in the backroom.":"{0} Karten für {1}. Marktwert ungegradet etwa <b class=\"num {2}\">{3}</b>. Alles liegt im Lager.",
+ "Best finds":"Beste Funde","Into the backroom":"Ab ins Lager",
+ /* pack opening */
+ "Tap to tear open all {}":"Tippe, um alle {0} aufzureißen","Tap the pack to tear it open":"Tippe auf das Pack, um es aufzureißen","{} {} left":"Noch {0} {1}",
+ "{} commons and uncommons sorted away.<br><b>Tap to flip your {} rare slots</b>":"{0} Commons und Uncommons wegsortiert.<br><b>Tippe, um deine {1} Rare-Slots umzudrehen</b>","<b>Tap to flip</b>":"<b>Tippe zum Umdrehen</b>",
+ "Huge haul!":"Riesenfang!","Huge pack!":"Riesenpack!","Solid haul":"Solider Fang","Solid pack":"Solides Pack","Bulk city":"Nur Bulk",
+ "+ {} more cards worth {}":"+ {0} weitere Karten im Wert von {1}"," · {} new":" · {0} neu","{} packs, total":"{0} Packs, gesamt","Pack value":"Pack-Wert",
+ "Cards are in the backroom.":"Die Karten liegen im Lager.","Rip {} more ({})":"Noch {0} öffnen ({1})","Rip another ({})":"Noch eins öffnen ({0})","Done":"Fertig",
+ "<b>Last one. Your best pull.</b>":"<b>Die letzte. Dein bester Zug.</b>","<b>Last card. The rare slot.</b>":"<b>Letzte Karte. Der Rare-Slot.</b>","Tap when you dare…":"Tippe, wenn du dich traust…",
+ /* business day */
+ "Your clerk: {}.":"Dein Verkäufer: {0}.","Empty?":"Leer?","looks at the empty case and leaves.":"schaut in die leere Vitrine und geht.",
+ "It's fake!":"Die ist falsch!","holds <b>{}</b> up to the light. <b>\"This is a counterfeit.\"</b> It goes in the bin and word gets around.":"hält <b>{0}</b> gegen das Licht. <b>\"Das ist eine Fälschung.\"</b> Die Karte wandert in den Müll, und das spricht sich herum.",
+ "buys <b>{}</b>":"kauft <b>{0}</b>"," and can't believe the price":" und kann den Preis kaum glauben",
+ "Take {}?":"Für {0}?","wants <b>{}</b> but {} is a stretch. <b>\"Would you take {}?\"</b><div class=\"sub\">Market {}</div>":"will <b>{0}</b>, aber {1} ist zu viel. <b>\"Würdest du {2} nehmen?\"</b><div class=\"sub\">Marktwert {3}</div>",
+ "Take {}":"{0} nehmen","Hold firm":"Hart bleiben","Deal!":"Abgemacht!","shakes on it. <span class=\"tag\">+{}</span>":"schlägt ein. <span class=\"tag\">+{0}</span>",
+ "Fine…":"Na gut…","sighs and pays full price. <span class=\"tag\">+{}</span>":"seufzt und zahlt den vollen Preis. <span class=\"tag\">+{0}</span>",
+ "No thanks":"Nein danke","puts it back and walks.":"legt die Karte zurück und geht.",
+ "Too steep!":"Zu teuer!","checks the sticker on <b>{}</b> and laughs. <span class=\"sub\">{} against a {} market.</span>":"sieht das Preisschild an <b>{0}</b> und lacht. <span class=\"sub\">{1} bei einem Marktwert von {2}.</span>",
+ "No packs?":"Keine Packs?","wanted sealed packs. You had none on the counter.":"wollte Packs. Du hattest keine am Tresen.",
+ "buys {} {} {}. <span class=\"tag\">+{}</span>":"kauft {0} {1}-{2}. <span class=\"tag\">+{3}</span>",
+ "Can't pay?":"Kein Geld?","wanted to sell you a {}. You couldn't cover {}.":"wollte dir {0} verkaufen. Du konntest {1} nicht aufbringen.",
+ "Buy for {}":"Für {0} kaufen","Pass":"Ablehnen","You passed.":"Du hast abgelehnt.",
+ "Selling!":"Ich verkaufe!","slides a <b>{}</b> across the counter. <b>\"{} and it's yours.\"</b><div class=\"sub\">Looks {} · market {} · {}</div>":"schiebt <b>{0}</b> über den Tresen. <b>\"{1}, und sie gehört dir.\"</b><div class=\"sub\">Zustand: {2} · Marktwert {3} · {4}</div>",
+ "<div><b>Something's off:</b> the print dots look wrong under your loupe.</div>":"<div><b>Da stimmt was nicht:</b> Das Druckraster sieht unter deiner Lupe falsch aus.</div>",
+ "Inspect":"Prüfen","Uh…":"Äh…","snatches the card back when a proper look shows a <b>counterfeit</b>, and leaves in a hurry.":"reißt die Karte wieder an sich, als ein genauer Blick eine <b>Fälschung</b> zeigt, und verschwindet eilig.",
+ "It checks out as genuine. Still {}.":"Die Karte ist echt. Es bleibt bei {0}.",
+ "Thanks!":"Danke!","takes the cash. {} is in your backroom. <span class=\"tag hot\">-{}</span>":"nimmt das Geld. {0} liegt in deinem Lager. <span class=\"tag hot\">-{1}</span>",
+ "has been hovering by the case in a very big coat for ten minutes.":"lungert seit zehn Minuten in einem sehr weiten Mantel an der Vitrine herum.",
+ "Confront":"Ansprechen","Let it go":"Laufen lassen","drops a card back on the counter and bolts. Nothing lost.":"lässt eine Karte auf den Tresen fallen und rennt davon. Nichts verloren.",
+ "Rude!":"Frechheit!","was only deciding what to buy, and leaves offended. That costs you some goodwill.":"wollte sich nur entscheiden und geht beleidigt. Das kostet dich etwas Ansehen.",
+ "slips out. Later you notice <b>{}</b> is missing from the case. <span class=\"tag hot\">-{}</span>":"schleicht hinaus. Später merkst du, dass <b>{0}</b> in der Vitrine fehlt. <span class=\"tag hot\">-{1}</span>",
+ "eventually buys nothing and leaves.":"kauft am Ende nichts und geht.",
+ "digs {} out of the bulk bin. <span class=\"tag\">+{}</span>":"fischt {0} aus der Bulk-Kiste. <span class=\"tag\">+{1}</span>",
+ /* duel and tournament */
+ "Exhibition match":"Showmatch",
+ "Best of three. Higher power takes the round, with a little luck on top. Ember › Grove › Volt › Tide › Shade › Ember: beating their type is worth +50.":"Best of three. Die höhere Power gewinnt die Runde, dazu kommt etwas Glück. Glut › Hain › Volt › Flut › Schatten › Glut: Wer den Typ des Gegners schlägt, bekommt +50.",
+ "House Deck":"Ladendeck","Round to you":"Runde für dich","Round to {}":"Runde für {0}","The house deck wins!":"Das Ladendeck gewinnt!","Beaten fair and square":"Fair geschlagen",
+ "Back to the shop":"Zurück in den Laden","{} plays":"{0} spielt","Power {}":"Power {0}","{} beats {}":"{0} schlägt {1}","Pick your card":"Wähle deine Karte",
+ "<b>{}</b> kicks off. {} players, {} format, tables full.":"<b>{0}</b> beginnt. {1} Spieler, Format {2}, alle Tische voll.",
+ "takes the trophy and {} prize packs. Entry fees are in the till. <span class=\"tag\">+{}</span>":"holt den Pokal und {0} Preis-Packs. Das Startgeld liegt in der Kasse. <span class=\"tag\">+{1}</span>",
+ "Play me!":"Spiel gegen mich!","challenges the house deck to an exhibition match. Win and the crowd tips in {}.":"fordert das Ladendeck zum Showmatch heraus. Gewinnst du, legt das Publikum {0} zusammen.",
+ "Play":"Spielen","Skip":"Auslassen","You wave it off.":"Du winkst ab.",
+ "The house deck wins and the room erupts. <span class=\"tag\">+{}</span>":"Das Ladendeck gewinnt, und der Laden tobt. <span class=\"tag\">+{0}</span>",
+ "The champion takes the exhibition too. Good show anyway.":"Der Champion gewinnt auch das Showmatch. Trotzdem ein guter Auftritt.",
+ "You flip the sign to OPEN.":"Du drehst das Schild auf OFFEN."," It's release day for {} and there's a queue outside.":" Heute erscheint {0}, und draußen steht eine Schlange.",
+ "Day {} takings":"Einnahmen an Tag {0}","Singles sold ({})":"Einzelkarten verkauft ({0})","Sealed packs ({})":"Packs ({0})","Bulk bin ({})":"Bulk-Kiste ({0})",
+ "Tournament":"Turnier","Cards bought":"Karten angekauft","Stolen stock":"Gestohlene Ware","{} gone":"{0} weg","Rent":"Miete","Wages":"Löhne","Net":"Netto","Start day {}":"Tag {0} starten",
+ /* overnight */
+ "<b>{}</b> is out today. Expect a queue, hype prices on sealed, and a 20-pack daily allocation.":"<b>{0}</b> erscheint heute. Rechne mit einer Schlange, Hype-Preisen auf Packs und einem Kontingent von 20 Packs pro Tag.",
+ "The auction house pulled <b>{}</b>: it was a counterfeit.":"Das Auktionshaus hat <b>{0}</b> entfernt: Die Karte war eine Fälschung.",
+ "Auction closed: <b>{}</b> paid out <b class=\"{}\">{}</b> after fees, against a {} market.":"Auktion beendet: <b>{0}</b> brachte nach Gebühren <b class=\"{1}\">{2}</b>, bei einem Marktwert von {3}.",
+ "{} gave up waiting for {}.":"{0} wartet nicht länger auf {1}.","{} is hunting a <b>{}</b> and will pay well over market.":"{0} sucht <b>{1}</b> und zahlt deutlich über Marktwert.",
+ "<b>You were over $100 in the red.</b> A regular quietly settled the tab and left you $25. Your reputation takes the hit: progress to the next level is back to zero.":"<b>Du warst mit über $100 im Minus.</b> Ein Stammkunde hat die Rechnung still beglichen und dir $25 dagelassen. Dein Ruf leidet: Der Fortschritt zum nächsten Level steht wieder bei null.",
+ "A regular spots you $40 to keep the lights on.":"Ein Stammkunde leiht dir $40, damit das Licht anbleibt."
+};
+const tx=s=>LANG==="de"&&DE[s]!==undefined?DE[s]:s;
+function tr(s,...v){const d=LANG==="de"?DE[s.join("{}")]:undefined;return d===undefined?s.reduce((a,x,i)=>a+v[i-1]+x):d.replace(/\{(\d+)\}/g,(m,i)=>v[i])}
+const PLW={day:["Tag","Tage"],card:["Karte","Karten"],pack:["Pack","Packs"]};
+const plw=(n,w)=>LANG==="de"?PLW[w][n===1?0:1]:w+(n===1?"":"s");
+const plu=(n,w)=>n+" "+plw(n,w);
+const dealT=s=>s.startsWith("Scout's find: ")?tx("Scout's find: ")+tx(s.slice(14)):tx(s);
+
 /* ---------- card universe ---------- */
 const ELS=[
  {k:"ember",n:"Ember",h:14,pre:["Cinder","Scorch","Magma","Pyre","Ash","Blaze","Kiln","Flare"]},
@@ -854,7 +1030,7 @@ const LOCS=[
  {k:"mall",n:"Riverside Mall",d:"Huge footfall. Mostly kids and parents after sealed packs.",cost:2600,rent:95,cust:13,wtp:1,pk:.45,lvl:4},
  {k:"arcade",n:"Collectors' Arcade",d:"Fewer people, deep pockets. Slabs and chase cards fly.",cost:6000,rent:190,cust:10,wtp:1.38,pk:.12,lvl:6}];
 const loc=()=>LOCS.find(l=>l.k===S.loc)||LOCS[0];
-const demWord=d=>d>=1.35?"Hot":d>=1.1?"Strong":d>=.9?"Steady":d>=.7?"Slow":"Cold";
+const demWord=d=>tx(d>=1.35?"Hot":d>=1.1?"Strong":d>=.9?"Steady":d>=.7?"Slow":"Cold");
 function wpick(a,w){let t=0;const ws=a.map(x=>t+=w(x));const r=rnd(t);return a[ws.findIndex(v=>v>=r)]||a[0]}
 const STAFF={clerk:{n:"Counter clerk",d:"Handles haggles, walk-in sellers and loiterers by sensible rules, and the day runs at double speed.",w:22,lvl:2},grader:{n:"Grading tech",d:"+3 gradings a day and spots most counterfeits at the counter.",w:28,lvl:3},buyer:{n:"Collection scout",d:"Finds a fourth collection every morning, already talked down 15%.",w:32,lvl:4}};
 const WX=[{k:"rain",n:"Rain all day",d:"Fewer people out.",c:.7,w:1},{k:"pay",n:"Payday",d:"Wallets are open.",c:1,w:1.15},{k:"hol",n:"School holiday",d:"Kids everywhere, and they want packs.",c:1.25,w:.95,pk:.12},{k:"slow",n:"Dead quiet",d:"Big match on TV tonight.",c:.6,w:1}];
@@ -883,7 +1059,7 @@ function fresh(){
   s.news={k:"kc22",up:true,pct:34};s.mkt.kc22=1.34;
   return s}
 const st=(k,n=1)=>{S.st[k]=(S.st[k]||0)+n};
-function checkGoals(){GOALS.forEach(g=>{if(!S.goals[g.k]&&g.t()){S.goals[g.k]=1;S.cash=Math.round((S.cash+g.r)*100)/100;toast("Goal done: "+g.n+" · +"+fmt(g.r));snd("holo")}})}
+function checkGoals(){GOALS.forEach(g=>{if(!S.goals[g.k]&&g.t()){S.goals[g.k]=1;S.cash=Math.round((S.cash+g.r)*100)/100;toast(tr`Goal done: ${tx(g.n)} · +${fmt(g.r)}`);snd("holo")}})}
 function save(){checkGoals();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function load(d){let s=d&&d.v?d:null;if(!s){try{s=JSON.parse(localStorage.getItem(KEY))}catch(e){}}
   if(s&&s.v===1){S=s;S.staff=S.staff||{clerk:0,grader:0,buyer:0};S.wants=S.wants||[];S.goals=S.goals||{};S.st=S.st||{};S.morn=S.morn||[];S.bought=S.bought||{};if(S.music===undefined)S.music=true;SETS.forEach(x=>{if(!x.vintage){S.packs[x.k]=S.packs[x.k]||0;if(S.sell[x.k]===undefined)S.sell[x.k]=true}});S.loc=S.loc||"alley";S.mktP=S.mktP||{};if(!S.dem){S.dem={};S.demP={};ELS.forEach(e=>S.dem[e.k]=S.demP[e.k]=1)}}else fresh()}
@@ -900,7 +1076,7 @@ function addItem(k,cond){const isNew=!S.seen[k];S.seen[k]=1;const it={id:S.nid++
 function money(d){S.cash=Math.round((S.cash+d)*100)/100;const c=$(".cash");if(c){c.textContent=fmt(S.cash);c.classList.remove("bump");void c.offsetWidth;c.classList.add("bump")}}
 function gainXp(n){S.xp+=n;while(S.xp>=lvlNeed(S.lvl)){S.xp-=lvlNeed(S.lvl);S.lvl++;
   const un=SETS.find(s=>s.lvl===S.lvl&&S.day<s.rel),t=TIERS.find(t=>t.lvl===S.lvl);
-  toast("Shop level "+S.lvl+"!"+(un?" "+un.n+" packs unlocked.":"")+(t?" "+t.n+" unlocked.":""));snd("holo")}}
+  toast(tr`Shop level ${S.lvl}!`+(un?" "+tr`${un.n} packs unlocked.`:"")+(t?" "+tr`${tx(t.n)} unlocked.`:""));snd("holo")}}
 function toast(t){const d=document.createElement("div");d.textContent=t;$("#toast").append(d);setTimeout(()=>d.remove(),2600)}
 
 /* ---------- sound ---------- */
@@ -1094,14 +1270,14 @@ function art(c){const r=mulberry(hash(c.k+"art")),F=c.form||0,H=x=>((Math.round(
   return o+`<ellipse cx="50" cy="77.5" rx="28" ry="4.5" fill="#0d1322" opacity=".22"/><ellipse cx="50" cy="77.5" rx="18" ry="2.6" fill="#0d1322" opacity=".18"/><g transform="translate(50 48) scale(${fl*sc} ${sc}) translate(-50 -48)">${back}${g}${front}<g transform="translate(${top[0]} ${top[1]-(F===3?9:0)})${F===3?" scale(.7)":""}">${ACC[c.el.k]}</g></g>${spk}</svg>`}
 const artCache={};
 function cardH(c,it){const w=it&&!it.g?(it.cond<5?" w2":it.cond<7?" w1":""):"";
-  const inner=`<span class="card r-${c.r}${w}" style="--h:${c.el.h}"><span class="in"><span class="c-top"><span class="c-name">${c.name}</span><span class="c-pow">${c.pow}</span></span><span class="c-art">${artCache[c.k]||(artCache[c.k]=art(c))}</span><span class="c-line">${c.el.n} · ${RN[c.r]}</span><span class="c-foot"><span>${c.set.k.toUpperCase()} ${String(c.no).padStart(2,"0")}/24</span><span>${RS[c.r]}</span></span></span></span>`;
+  const inner=`<span class="card r-${c.r}${w}" style="--h:${c.el.h}"><span class="in"><span class="c-top"><span class="c-name">${c.name}</span><span class="c-pow">${c.pow}</span></span><span class="c-art">${artCache[c.k]||(artCache[c.k]=art(c))}</span><span class="c-line">${tx(c.el.n)} · ${RN[c.r]}</span><span class="c-foot"><span>${c.set.k.toUpperCase()} ${String(c.no).padStart(2,"0")}/24</span><span>${RS[c.r]}</span></span></span></span>`;
   return it&&it.g?`<span class="slab" style="display:block"><span class="lab"><span>PRG</span><b>${it.cond}</b></span>${inner}</span>`:inner}
 const backH=`<span class="card back"><span class="in"><span>PACK<br>RAT</span></span></span>`;
 const itemCap=it=>it.g?"PRG "+it.cond:brkS(it.cond);
 function cellH(it,opt={}){const c=CARDS[it.k];let tg="";
   if(opt.price&&it.st==="case"){const q=it.p/val(it);tg=`<span class="tag${q>1.3?" hot":""}">${fmt(it.p)}</span>`}
   else if(opt.value)tg=`<span class="tag pale">${fmt(val(it))}</span>`;
-  return`<button class="cell" data-a="item" data-id="${it.id}">${opt.isNew?'<span class="new">NEW</span>':""}${cardH(c,it)}${tg}<span class="cap">${itemCap(it)} · ${c.name}</span></button>`}
+  return`<button class="cell" data-a="item" data-id="${it.id}">${opt.isNew?`<span class="new">${tr`NEW`}</span>`:""}${cardH(c,it)}${tg}<span class="cap">${itemCap(it)} · ${c.name}</span></button>`}
 const pkH=(s,cls="")=>`<span class="pk ${cls}" style="--c:${s.col}"><span>${s.n.replace(" ","<br>")}</span></span>`;
 
 /* ---------- generation ---------- */
@@ -1173,7 +1349,7 @@ function shopSVG(cs){const L=S.lvl,u=S.upg,o=[],p=s=>o.push(s),tier=L>=5?2:L>=3?
   if(g>=2)p(`<path d="M246 104h14M253 104v-12l-5-6" fill="none" stroke="#1b2230" stroke-width="3" stroke-linecap="round"/><circle cx="247" cy="85" r="3.2" fill="#2b364a" stroke="#111" stroke-width=".8"/>`);
   if(g>=3)[0,1,2].forEach(i=>p(`<rect x="${222+i*16}" y="58" width="12.5" height="18.5" rx="2" fill="rgba(255,255,255,.55)" stroke="#fff" stroke-width=".9"/><rect x="${224.2+i*16}" y="64" width="8" height="10" rx=".8" fill="hsl(${[14,202,278][i]} 68% 54%)"/><rect x="${223.5+i*16}" y="59.5" width="9.5" height="3.2" rx=".6" fill="#182236"/>`));
   if(g>=4)p(`<rect x="272" y="54" width="21" height="25" rx="1.5" fill="#fbf4e2" stroke="url(#sh_brass)" stroke-width="2.4"/><circle cx="282.5" cy="70.5" r="3.6" fill="#d9ae35"/><path d="M276 60h13M276 63.5h13" stroke="#8a8275" stroke-width="1"/>`);
-  p(`<rect x="303" y="43" width="50" height="97" rx="1.5" fill="rgba(0,0,0,.18)"/><rect x="304" y="44" width="48" height="96" rx="1.5" fill="${tier?"#1f3f39":"#3a291d"}" stroke="#16211f" stroke-width="1"/><rect x="309" y="50" width="38" height="50" rx="1" fill="${running?"#b9e8f7":"#354457"}"/><path d="M309 50h14l-14 22z" fill="#fff" opacity=".2"/><circle cx="312" cy="112" r="2.3" fill="url(#sh_brass)"/><path d="M328 56l-8 6M328 56l8 6" stroke="#222" stroke-width=".8"/><rect x="316" y="61" width="24" height="11.5" rx="2" fill="${running?"#4ade80":"#f87171"}" stroke="#131c2c" stroke-width=".8"/><text x="328" y="69.4" text-anchor="middle" ${mono} font-size="6.2" fill="#0f1b1a">${running?"OPEN":"CLOSED"}</text><rect x="296" y="158" width="62" height="14" rx="2.5" fill="${["#666158","#7d2d2d","#7d2d2d"][tier]}" stroke="rgba(0,0,0,.22)" stroke-width=".8"/>`);
+  p(`<rect x="303" y="43" width="50" height="97" rx="1.5" fill="rgba(0,0,0,.18)"/><rect x="304" y="44" width="48" height="96" rx="1.5" fill="${tier?"#1f3f39":"#3a291d"}" stroke="#16211f" stroke-width="1"/><rect x="309" y="50" width="38" height="50" rx="1" fill="${running?"#b9e8f7":"#354457"}"/><path d="M309 50h14l-14 22z" fill="#fff" opacity=".2"/><circle cx="312" cy="112" r="2.3" fill="url(#sh_brass)"/><path d="M328 56l-8 6M328 56l8 6" stroke="#222" stroke-width=".8"/><rect x="316" y="61" width="24" height="11.5" rx="2" fill="${running?"#4ade80":"#f87171"}" stroke="#131c2c" stroke-width=".8"/><text x="328" y="69.4" text-anchor="middle" ${mono} font-size="6.2" fill="#0f1b1a">${running?tr`OPEN`:tr`CLOSED`}</text><rect x="296" y="158" width="62" height="14" rx="2.5" fill="${["#666158","#7d2d2d","#7d2d2d"][tier]}" stroke="rgba(0,0,0,.22)" stroke-width=".8"/>`);
   if(tier)p(`<rect x="290" y="126" width="12.5" height="14.5" rx="1.5" fill="#c4562e" stroke="#7d3218" stroke-width=".8"/><rect x="289" y="124" width="14.5" height="3" rx="1" fill="#d6683e"/><path d="M296 124q-12-10-8-24q6 8 8 24zM296 124q12-10 8-24q-6 8-8 24zM296 124q0-14 0-22q3 8 0 22z" fill="#3b9948" stroke="#24612b" stroke-width=".8"/>`);
   if(S.tour){const hh=ELS.find(e=>e.k===S.tour.el).h;p(`<path d="M0 40Q180 56 360 40" fill="none" stroke="#222a38" stroke-width=".9"/>`);for(let i=0;i<18;i++){const t=(i+.5)/18,y=40+32*t*(1-t);p(`<path d="M${t*360-5} ${y}h10l-5 10.5z" fill="${i%2?"#fbf4e4":`hsl(${hh} 72% 54%)`}"/>`)}}
   const cw=120+16*u.case,cx=30;
@@ -1190,7 +1366,7 @@ function shopSVG(cs){const L=S.lvl,u=S.upg,o=[],p=s=>o.push(s),tier=L>=5?2:L>=3?
   p(`<rect x="${cx+4}" y="101.5" width="17" height="12.5" rx="2" fill="#1e2738" stroke="#0d131e" stroke-width=".8"/><rect x="${cx+6.2}" y="103.8" width="9" height="4.5" rx=".6" fill="#4ade80"/><rect x="${cx+16.5}" y="104" width="2.2" height="6" rx=".6" fill="#64748b"/>`);
   if(inSt("bulk").length)p(`<rect x="6" y="138" width="8.5" height="12" rx="1" fill="#fbf4e2" stroke="#1e2430" stroke-width=".5" transform="rotate(-14 10 146)"/><rect x="15" y="137" width="8.5" height="12" rx="1" fill="#fbf4e2" stroke="#1e2430" stroke-width=".5" transform="rotate(8 18 144)"/>`);
   p(`<path d="M3 148h24l-2 24h-20z" fill="#b89058" stroke="#78562b" stroke-width="1"/><path d="M4 149.5h22" stroke="#dbb984" stroke-width="1"/><text x="15" y="163" text-anchor="middle" ${mono} font-size="5.5" fill="#3a2714">BULK</text>`);
-  {const w=loc().n.length*4.3+12;p(`<rect x="${356-w}" y="27" width="${w}" height="12" rx="3" fill="#101b2c" opacity=".9" stroke="rgba(255,212,46,.45)" stroke-width=".7"/><text x="${350}" y="35.4" text-anchor="end" ${mono} font-size="5.8" fill="#ffd942">${loc().n.toUpperCase()}</text>`)}
+  {const w=tx(loc().n).length*4.3+12;p(`<rect x="${356-w}" y="27" width="${w}" height="12" rx="3" fill="#101b2c" opacity=".9" stroke="rgba(255,212,46,.45)" stroke-width=".7"/><text x="${350}" y="35.4" text-anchor="end" ${mono} font-size="5.8" fill="#ffd942">${tx(loc().n).toUpperCase()}</text>`)}
   return`<svg viewBox="0 0 360 180" role="img" aria-label="Your shop">${o.join("")}</svg>`}
 function personSVG(who){const r=mulberry(hash(who)),h=hash(who)%360,skin=pick(["#f6d2b0","#e2ae80","#bc7d52","#7d4c2d"],r),hair=pick(["#261810","#6b3c1c","#dbb358","#161a24","#b53c2c","#727a88"],r),st=Math.floor(r()*5),out=Math.floor(r()*3),gl=r()<.22,sh=`hsl(${h} 62% 50%)`,shD=`hsl(${h} 62% 37%)`,cap=`hsl(${(h+155)%360} 64% 46%)`,capD=`hsl(${(h+155)%360} 64% 34%)`,pants=pick(["#253042","#354154","#423a34","#23384a"],r);
   const topDetail=out===0?`<path d="M16 27l4 4 4-4M20 31v22" stroke="rgba(255,255,255,.35)" stroke-width="1.2" fill="none"/><rect x="13" y="43" width="14" height="6" rx="2.5" fill="${shD}" opacity=".55"/>`:out===1?`<path d="M16 26h8v28h-8z" fill="#f8fafc" opacity=".92"/><path d="M15.5 26v28M24.5 26v28" stroke="${shD}" stroke-width="1.1"/>`:`<rect x="8" y="34" width="24" height="4" fill="rgba(255,255,255,.26)"/><path d="M15 26q5 4 10 0" fill="none" stroke="rgba(255,255,255,.45)" stroke-width="1.2"/>`;
@@ -1199,7 +1375,7 @@ function personSVG(who){const r=mulberry(hash(who)),h=hash(who)%360,skin=pick(["
   return`<svg viewBox="0 0 40 72"><ellipse cx="20" cy="69" rx="13.5" ry="3" fill="rgba(10,16,28,.28)"/><rect x="12" y="48" width="6.6" height="19" rx="2.4" fill="${pants}"/><rect x="21.4" y="48" width="6.6" height="19" rx="2.4" fill="${pants}"/><rect x="10.5" y="65" width="8.5" height="3.8" rx="1.9" fill="#182030"/><rect x="21" y="65" width="8.5" height="3.8" rx="1.9" fill="#182030"/><rect x="4" y="28.5" width="6.2" height="19.5" rx="3.1" fill="${shD}"/><rect x="29.8" y="28.5" width="6.2" height="19.5" rx="3.1" fill="${shD}"/><circle cx="7.1" cy="48.5" r="2.6" fill="${skin}"/><circle cx="32.9" cy="48.5" r="2.6" fill="${skin}"/><rect x="8" y="26" width="24" height="27.5" rx="8" fill="${sh}"/>${topDetail}${hairBack}<rect x="17.5" y="23" width="5" height="4.5" rx="1.5" fill="${skin}"/><circle cx="9.2" cy="16.5" r="2.2" fill="${skin}"/><circle cx="30.8" cy="16.5" r="2.2" fill="${skin}"/><circle cx="20" cy="15.5" r="10.8" fill="${skin}"/>${headTop}<circle cx="15.8" cy="17.2" r="1.45" fill="#141822"/><circle cx="24.2" cy="17.2" r="1.45" fill="#141822"/><circle cx="15.3" cy="16.7" r=".5" fill="#fff"/><circle cx="23.7" cy="16.7" r=".5" fill="#fff"/>${gl?`<rect x="12.5" y="14.8" width="6.2" height="4.6" rx="1.6" fill="none" stroke="#1e293b" stroke-width="1"/><rect x="21.3" y="14.8" width="6.2" height="4.6" rx="1.6" fill="none" stroke="#1e293b" stroke-width="1"/><path d="M18.7 17h2.6" stroke="#1e293b" stroke-width="1"/>`:""}<circle cx="13.5" cy="19.6" r="1.6" fill="#ef7c92" opacity=".32"/><circle cx="26.5" cy="19.6" r="1.6" fill="#ef7c92" opacity=".32"/><path d="M16.8 21.4q3.2 2.8 6.4 0" fill="none" stroke="#2a1d17" stroke-width="1.15" stroke-linecap="round"/></svg>`}
 let sceneSig="",curCust=null;
 function updateScene(){$("#scene").classList.toggle("on",tab==="counter");if(tab!=="counter")return;
-  const cs=inSt("case").sort((a,b)=>val(b)-val(a)),sig=JSON.stringify([S.lvl,S.upg,S.packs,cs.map(i=>i.k),inSt("bulk").length>0,S.tour,running,S.loc]);
+  const cs=inSt("case").sort((a,b)=>val(b)-val(a)),sig=JSON.stringify([S.lvl,S.upg,S.packs,cs.map(i=>i.k),inSt("bulk").length>0,S.tour,running,S.loc,LANG]);
   if(sig!==sceneSig){sceneSig=sig;$("#shop").innerHTML=shopSVG(cs)}}
 function sceneCust(who,bub,cls){const el=$("#cust");if(!who){curCust=null;el.classList.remove("in");el.innerHTML="";return}
   if(who!==curCust){curCust=who;el.classList.remove("in");el.innerHTML=personSVG(who)+'<div class="bub"></div>';void el.offsetWidth;el.classList.add("in")}
@@ -1207,19 +1383,19 @@ function sceneCust(who,bub,cls){const el=$("#cust");if(!who){curCust=null;el.cla
 
 /* ---------- market board ---------- */
 function todayH(){const r=relDay(),up=SETS.find(s=>!s.vintage&&s.rel>S.day&&s.rel-S.day<=3);let h="";
-  if(S.wx)h+=`<div class="row"><span class="tag pale">TODAY</span><div class="grow"><b>${S.wx.n}.</b> ${S.wx.d}</div></div>`;
-  if(r)h+=`<div class="row"><span class="tag hot">RELEASE</span><div class="grow"><b>${r.n}</b> hits the street today. Queue outside, sealed sells at a 40% premium.</div></div>`;
-  else if(up)h+=`<div class="row"><span class="tag">SOON</span><div class="grow"><b>${up.n}</b> releases in ${up.rel-S.day} day${up.rel-S.day>1?"s":""}. Keep cash free: you get 20 packs a day.</div></div>`;
+  if(S.wx)h+=`<div class="row"><span class="tag pale">${tr`TODAY`}</span><div class="grow"><b>${tx(S.wx.n)}.</b> ${tx(S.wx.d)}</div></div>`;
+  if(r)h+=`<div class="row"><span class="tag hot">${tr`RELEASE`}</span><div class="grow">${tr`<b>${r.n}</b> hits the street today. Queue outside, sealed sells at a 40% premium.`}</div></div>`;
+  else if(up)h+=`<div class="row"><span class="tag">${tr`SOON`}</span><div class="grow">${tr`<b>${up.n}</b> releases in ${plu(up.rel-S.day,"day")}. Keep cash free: you get 20 packs a day.`}</div></div>`;
   return h}
 const wishCopy=w=>S.inv.filter(i=>i.k===w.k&&i.st!=="auc"&&i.cond>=5).sort((a,b)=>val(a)-val(b))[0];
 function marketH(){const nw=S.news,nc=nw&&CARDS[nw.k];
   const pool=[...unlocked(),SETBY.op].flatMap(s=>BYSET[s.k]).filter(c=>"RHS".includes(c.r)).map(c=>({c,ch:(S.mkt[c.k]||1)/(S.mktP[c.k]||1)-1})).sort((a,b)=>b.ch-a.ch);
   const mv=x=>`<div class="kv"><span>${x.c.name} <span class="sub">${RN[x.c.r]}</span></span><b class="num ${x.ch>=0?"up":"down"}">${x.ch>=0?"▲":"▼"} ${Math.abs(Math.round(x.ch*100))}% · ${fmt(val({k:x.c.k,cond:9}))}</b></div>`;
-  return`<div class="panel"><h3>Market demand</h3>${todayH()}
-   ${ELS.map(e=>{const d=S.dem[e.k],dp=S.demP[e.k]||1,t=d-dp;return`<div class="dem"><span><span class="dot" style="--h:${e.h}"></span>${e.n}</span><div class="dbar"><i style="width:${Math.round(d/1.7*100)}%;background:linear-gradient(90deg,hsl(${e.h} 72% 48%),hsl(${e.h} 80% 58%))"></i></div><b class="${d>=1.1?"up":d<.9?"down":""}">${demWord(d)} ${t>.04?"▲":t<-.04?"▼":"·"}</b></div>`}).join("")}
-   <p class="sub">Hot types get picked out of the case first and buyers pay over market for them. Cold types need a keener sticker.</p>
-   ${nc?`<div class="row"><div style="width:46px;flex:none">${cardH(nc)}</div><div class="grow"><b>${nc.name}</b> is ${nw.up?`<span class="up num">up ${nw.pct}%</span> after a big tournament finish.`:`<span class="down num">down ${nw.pct}%</span> after a reprint rumor.`}</div></div>`:""}
-   ${pool.length&&Object.keys(S.mktP).length?`<h3>Movers today</h3>${pool.slice(0,3).map(mv).join("")}${pool.slice(-2).map(mv).join("")}`:""}</div>`}
+  return`<div class="panel"><h3>${tr`Market demand`}</h3>${todayH()}
+   ${ELS.map(e=>{const d=S.dem[e.k],dp=S.demP[e.k]||1,t=d-dp;return`<div class="dem"><span><span class="dot" style="--h:${e.h}"></span>${tx(e.n)}</span><div class="dbar"><i style="width:${Math.round(d/1.7*100)}%;background:linear-gradient(90deg,hsl(${e.h} 72% 48%),hsl(${e.h} 80% 58%))"></i></div><b class="${d>=1.1?"up":d<.9?"down":""}">${demWord(d)} ${t>.04?"▲":t<-.04?"▼":"·"}</b></div>`}).join("")}
+   <p class="sub">${tr`Hot types get picked out of the case first and buyers pay over market for them. Cold types need a keener sticker.`}</p>
+   ${nc?`<div class="row"><div style="width:46px;flex:none">${cardH(nc)}</div><div class="grow">${nw.up?tr`<b>${nc.name}</b> is <span class="up num">up ${nw.pct}%</span> after a big tournament finish.`:tr`<b>${nc.name}</b> is <span class="down num">down ${nw.pct}%</span> after a reprint rumor.`}</div></div>`:""}
+   ${pool.length&&Object.keys(S.mktP).length?`<h3>${tr`Movers today`}</h3>${pool.slice(0,3).map(mv).join("")}${pool.slice(-2).map(mv).join("")}`:""}</div>`}
 /* ---------- render ---------- */
 const TABS=[
   ["counter","Counter",'<path d="M4 10v9a1 1 0 001 1h14a1 1 0 001-1v-9" fill="currentColor" fill-opacity=".12"/><path d="M3 10l1.6-5.2A1 1 0 015.55 4h12.9a1 1 0 01.95.8L21 10M3 10a2.5 2.5 0 005 0 2.5 2.5 0 004 0 2.5 2.5 0 004 0 2.5 2.5 0 005 0M4 10v10h16V10M9.5 20v-5.5a1 1 0 011-1h3a1 1 0 011 1V20"/>'],
@@ -1229,58 +1405,58 @@ const TABS=[
   ["events","Events",'<path d="M7.5 4h9v5a4.5 4.5 0 01-9 0z" fill="currentColor" fill-opacity=".14"/><path d="M7.5 6H4.5a2.5 2.5 0 002.5 3.5M16.5 6h3a2.5 2.5 0 01-2.5 3.5M12 13.5V18M8 20h8M10 18h4"/>']];
 function render(keep){
   const sndIco=S.mute?'<path d="M11 5L6 9H3v6h3l5 4zM16 9l5 6M21 9l-5 6"/>':S.music?'<path d="M11 5L6 9H3v6h3l5 4zM15.5 8.5a5 5 0 010 7M18.5 6a8.5 8.5 0 010 12"/>':'<path d="M11 5L6 9H3v6h3l5 4zM15.5 9a4.5 4.5 0 010 6"/>';
-  $("#hd").innerHTML=`<div class="brand">Pack Rat<small><i class="hd-dot${running?" open":""}"></i>DAY ${S.day} · ${running?"OPEN":"CLOSED"}</small></div><div class="hgrow"></div>
+  $("#hd").innerHTML=`<div class="brand">Pack Rat<small><i class="hd-dot${running?" open":""}"></i>${tr`DAY ${S.day}`} · ${running?tr`OPEN`:tr`CLOSED`}</small></div><div class="hgrow"></div>
    <div class="lvl">LVL ${S.lvl}<div class="bar"><i style="width:${Math.min(100,S.xp/lvlNeed(S.lvl)*100)}%"></i></div></div>
-   <div class="cash">${fmt(S.cash)}</div><button class="ico" data-a="mute" aria-label="Sound and music"><svg viewBox="0 0 24 24">${sndIco}</svg><span>${S.mute?"OFF":S.music?"ALL":"SFX"}</span></button>`;
-  $("#nav").innerHTML=TABS.map(([k,n,p])=>`<button class="${tab===k?"on":""}${k==="counter"&&pending&&tab!==k?" ping":""}" data-a="tab" data-t="${k}"><svg viewBox="0 0 24 24">${p}</svg>${n}</button>`).join("");
+   <div class="cash">${fmt(S.cash)}</div><button class="ico" data-a="mute" aria-label="Sound and music"><svg viewBox="0 0 24 24">${sndIco}</svg><span>${tx(S.mute?"OFF":S.music?"ALL":"SFX")}</span></button><button class="ico" data-a="lang" aria-label="Language / Sprache"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 010 18M12 3a14 14 0 000 18"/></svg><span>${LANG.toUpperCase()}</span></button>`;
+  $("#nav").innerHTML=TABS.map(([k,n,p])=>`<button class="${tab===k?"on":""}${k==="counter"&&pending&&tab!==k?" ping":""}" data-a="tab" data-t="${k}"><svg viewBox="0 0 24 24">${p}</svg>${tx(n)}</button>`).join("");
   updateScene();const m=$("#main"),st=m.scrollTop;m.innerHTML=VIEW[tab]();
   m.scrollTop=tab==="counter"&&(running||D)?m.scrollHeight:keep?st:0}
 const VIEW={};
 VIEW.counter=()=>{
-  if(running||feed.length&&D)return`<h2>${running?"Shop's open":"Closing time"}</h2><div class="feed">${feed.map(evH).join("")}</div>`;
+  if(running||feed.length&&D)return`<h2>${running?tr`Shop's open`:tr`Closing time`}</h2><div class="feed">${feed.map(evH).join("")}</div>`;
   const listed=inSt("case").length,pk=unlocked().reduce((a,s)=>a+(S.sell[s.k]?S.packs[s.k]:0),0);
-  return`${S.day===1?`<div class="panel"><h2>Your shop, your rules</h2><p class="sub">Rip packs for stock, put the good pulls in the display case, price them, then open the doors. Rent is due every night.</p></div>`:""}
-  ${S.morn.length?`<div class="panel"><h3>Overnight</h3>${S.morn.map(m=>`<div>${m}</div>`).join("")}</div>`:""}
+  return`${S.day===1?`<div class="panel"><h2>${tr`Your shop, your rules`}</h2><p class="sub">${tr`Rip packs for stock, put the good pulls in the display case, price them, then open the doors. Rent is due every night.`}</p></div>`:""}
+  ${S.morn.length?`<div class="panel"><h3>${tr`Overnight`}</h3>${S.morn.map(m=>`<div>${m}</div>`).join("")}</div>`:""}
   ${marketH()}
-  ${S.wants.length?`<div class="panel"><h3>Wish list</h3>${S.wants.map(w=>{const c=CARDS[w.k],cp=wishCopy(w);return`<div class="row"><div style="width:46px;flex:none">${cardH(c)}</div><div class="grow"><b>${w.who}</b> wants <b>${c.name}</b><div class="sub">${c.set.n} · pays 150% of market · ${w.left} day${w.left>1?"s":""} left</div></div>${cp?`<button class="btn sm" data-a="wish" data-k="${w.k}">${fmt(val(cp)*1.5)}</button>`:'<span class="sub">Not in stock</span>'}</div>`}).join("")}</div>`:""}
-  <div class="tiles"><div class="tile"><b>${listed}/${slots()}</b><span>in the case</span></div><div class="tile"><b>${pk}</b><span>sealed for sale</span></div><div class="tile"><b>${inSt("bulk").length}</b><span>in bulk bin</span></div></div>
-  ${S.tour?`<div class="panel"><h3>Tonight</h3><div>${TIERS.find(t=>t.k===S.tour.t).n}, ${ELS.find(e=>e.k===S.tour.el).n} format. ${ELS.find(e=>e.k===S.tour.el).n} cards will be in demand.</div></div>`:""}
-  <button class="btn big hot" data-a="open">Open the shop</button>
-  <p class="sub" style="text-align:center">About ${custCount()} customers today · rent ${fmt(rent())}${wages()?" · wages "+fmt(wages()):""}</p>
-  <div class="panel"><h3>Location</h3><div class="row"><div class="grow"><b>${loc().n}</b><div class="sub">${loc().d}</div></div><button class="btn sm" data-a="moveshop">Move</button></div></div>
-  <div class="panel"><h3>Staff</h3>${Object.entries(STAFF).map(([k,u])=>`<div class="row"><div class="grow"><b>${u.n}</b><div class="sub">${u.d} ${fmt(u.w)} a day.</div></div>${S.staff[k]?`<button class="btn ghost sm" data-a="fire" data-k="${k}">Let go</button>`:u.lvl>S.lvl?`<span class="sub">Level ${u.lvl}</span>`:`<button class="btn sm" data-a="hire" data-k="${k}" ${S.cash<u.w*3?"disabled":""}>Hire · ${fmt(u.w*3)}</button>`}</div>`).join("")}</div>
-  <div class="panel"><h3>Shop upgrades</h3>${Object.entries(UPG).map(([k,u])=>{const n=S.upg[k],c=u.c*(n+1);return`<div class="row"><div class="grow"><b>${u.n}</b><div class="sub">${u.d} · owned ${n}/4</div></div>${n>=4?'<span class="sub">Maxed</span>':`<button class="btn sm" data-a="upg" data-k="${k}" ${S.cash<c?"disabled":""}>${fmt(c)}</button>`}</div>`}).join("")}</div>
-  <button class="btn ghost" data-a="goals">Goals (${Object.keys(S.goals).length}/${GOALS.length} done)</button>
-  <button class="btn ghost" data-a="binder">Open the binder (${Object.keys(S.seen).length}/${NCARDS} found)</button>`};
+  ${S.wants.length?`<div class="panel"><h3>${tr`Wish list`}</h3>${S.wants.map(w=>{const c=CARDS[w.k],cp=wishCopy(w);return`<div class="row"><div style="width:46px;flex:none">${cardH(c)}</div><div class="grow">${tr`<b>${w.who}</b> wants <b>${c.name}</b>`}<div class="sub">${tr`${c.set.n} · pays 150% of market · ${plu(w.left,"day")} left`}</div></div>${cp?`<button class="btn sm" data-a="wish" data-k="${w.k}">${fmt(val(cp)*1.5)}</button>`:`<span class="sub">${tr`Not in stock`}</span>`}</div>`}).join("")}</div>`:""}
+  <div class="tiles"><div class="tile"><b>${listed}/${slots()}</b><span>${tr`in the case`}</span></div><div class="tile"><b>${pk}</b><span>${tr`sealed for sale`}</span></div><div class="tile"><b>${inSt("bulk").length}</b><span>${tr`in bulk bin`}</span></div></div>
+  ${S.tour?`<div class="panel"><h3>${tr`Tonight`}</h3><div>${tr`${tx(TIERS.find(t=>t.k===S.tour.t).n)}, ${tx(ELS.find(e=>e.k===S.tour.el).n)} format. ${tx(ELS.find(e=>e.k===S.tour.el).n)} cards will be in demand.`}</div></div>`:""}
+  <button class="btn big hot" data-a="open">${tr`Open the shop`}</button>
+  <p class="sub" style="text-align:center">${tr`About ${custCount()} customers today · rent ${fmt(rent())}`}${wages()?tr` · wages ${fmt(wages())}`:""}</p>
+  <div class="panel"><h3>${tr`Location`}</h3><div class="row"><div class="grow"><b>${tx(loc().n)}</b><div class="sub">${tx(loc().d)}</div></div><button class="btn sm" data-a="moveshop">${tr`Move`}</button></div></div>
+  <div class="panel"><h3>${tr`Staff`}</h3>${Object.entries(STAFF).map(([k,u])=>`<div class="row"><div class="grow"><b>${tx(u.n)}</b><div class="sub">${tx(u.d)} ${tr`${fmt(u.w)} a day.`}</div></div>${S.staff[k]?`<button class="btn ghost sm" data-a="fire" data-k="${k}">${tr`Let go`}</button>`:u.lvl>S.lvl?`<span class="sub">${tr`Level ${u.lvl}`}</span>`:`<button class="btn sm" data-a="hire" data-k="${k}" ${S.cash<u.w*3?"disabled":""}>${tr`Hire · ${fmt(u.w*3)}`}</button>`}</div>`).join("")}</div>
+  <div class="panel"><h3>${tr`Shop upgrades`}</h3>${Object.entries(UPG).map(([k,u])=>{const n=S.upg[k],c=u.c*(n+1);return`<div class="row"><div class="grow"><b>${tx(u.n)}</b><div class="sub">${tx(u.d)}${tr` · owned ${n}/4`}</div></div>${n>=4?`<span class="sub">${tr`Maxed`}</span>`:`<button class="btn sm" data-a="upg" data-k="${k}" ${S.cash<c?"disabled":""}>${fmt(c)}</button>`}</div>`}).join("")}</div>
+  <button class="btn ghost" data-a="goals">${tr`Goals (${Object.keys(S.goals).length}/${GOALS.length} done)`}</button>
+  <button class="btn ghost" data-a="binder">${tr`Open the binder (${Object.keys(S.seen).length}/${NCARDS} found)`}</button>`};
 function evH(e){const h=hash(e.who||"x")%360;
   return`<div class="ev ${e.btns&&!e.done?"ask":""} ${e.who?"":"sys"}">${e.who?`<div class="av" style="background:linear-gradient(145deg,hsl(${h} 66% 52%),hsl(${h} 70% 38%))">${e.who[0]}</div>`:""}${e.card?`<div class="mini">${e.card}</div>`:""}<div class="grow">${e.who?`<span class="who">${e.who}</span> `:""}${e.html}${e.btns&&!e.done?`<div class="row" style="margin-top:8px">${e.btns.map(([l,v,c])=>`<button class="btn ${c||""}" data-a="ans" data-v="${v}">${l}</button>`).join("")}</div>`:""}${e.done?`<div class="sub">${e.done}</div>`:""}</div></div>`}
-VIEW.packs=()=>`<h2>Sealed product</h2><p class="sub">Sell them sealed for a sure margin, or rip them and chase the hit. Five cards a pack, one rare or better.</p>
-  ${SETS.map(s=>{if(s.vintage)return`<div class="panel"><div class="row">${pkH(s,"lock")}<div class="grow"><b>${s.n}</b><div class="sub">Out of print for 20 years. Only turns up in collections on the Deals tab.</div></div></div></div>`;
+VIEW.packs=()=>`<h2>${tr`Sealed product`}</h2><p class="sub">${tr`Sell them sealed for a sure margin, or rip them and chase the hit. Five cards a pack, one rare or better.`}</p>
+  ${SETS.map(s=>{if(s.vintage)return`<div class="panel"><div class="row">${pkH(s,"lock")}<div class="grow"><b>${s.n}</b><div class="sub">${tr`Out of print for 20 years. Only turns up in collections on the Deals tab.`}</div></div></div></div>`;
    const lock=!unlocked().includes(s),n=S.packs[s.k],cap=allocLeft(s);
-   return`<div class="panel"><div class="row" style="align-items:flex-start">${pkH(s,lock?"lock":"")}<div class="grow" style="display:flex;flex-direction:column;gap:8px"><div><b>${s.n}</b> <span class="tag">${fmt(s.cost)}</span><div class="sub">${lock?"Ships at shop level "+s.lvl+", or on its street date, day "+s.rel+".":`You have <b class="num">${n}</b> · sells sealed at ${fmt(retail(s))}${cap<99?" · release allocation: "+cap+" left today":""}`}</div></div>
-    ${lock?"":`<div class="row wrap"><button class="btn sm" data-a="buy" data-s="${s.k}" data-n="1" ${S.cash<s.cost||cap<1?"disabled":""}>Buy 1</button><button class="btn sm" data-a="buy" data-s="${s.k}" data-n="10" ${S.cash<s.cost*9||cap<10?"disabled":""}>Box of 10 · ${fmt(s.cost*9)}</button></div>
-    <button class="btn hot" data-a="rip" data-s="${s.k}" ${n?"":"disabled"}>Rip a pack</button>${n>=5?`<button class="btn" data-a="rip" data-s="${s.k}" data-n="5">Rip 5</button>`:""}
-    <button class="chip ${S.sell[s.k]?"on":""}" data-a="sell" data-s="${s.k}" style="align-self:flex-start">${S.sell[s.k]?"On the counter for sale":"Held back from customers"}</button>`}</div></div></div>`}).join("")}
-  <button class="btn ghost" data-a="binder">Open the binder (${Object.keys(S.seen).length}/${NCARDS} found)</button>`;
+   return`<div class="panel"><div class="row" style="align-items:flex-start">${pkH(s,lock?"lock":"")}<div class="grow" style="display:flex;flex-direction:column;gap:8px"><div><b>${s.n}</b> <span class="tag">${fmt(s.cost)}</span><div class="sub">${lock?tr`Ships at shop level ${s.lvl}, or on its street date, day ${s.rel}.`:tr`You have <b class="num">${n}</b> · sells sealed at ${fmt(retail(s))}`+(cap<99?tr` · release allocation: ${cap} left today`:"")}</div></div>
+    ${lock?"":`<div class="row wrap"><button class="btn sm" data-a="buy" data-s="${s.k}" data-n="1" ${S.cash<s.cost||cap<1?"disabled":""}>${tr`Buy 1`}</button><button class="btn sm" data-a="buy" data-s="${s.k}" data-n="10" ${S.cash<s.cost*9||cap<10?"disabled":""}>${tr`Box of 10 · ${fmt(s.cost*9)}`}</button></div>
+    <button class="btn hot" data-a="rip" data-s="${s.k}" ${n?"":"disabled"}>${tr`Rip a pack`}</button>${n>=5?`<button class="btn" data-a="rip" data-s="${s.k}" data-n="5">${tr`Rip 5`}</button>`:""}
+    <button class="chip ${S.sell[s.k]?"on":""}" data-a="sell" data-s="${s.k}" style="align-self:flex-start">${S.sell[s.k]?tr`On the counter for sale`:tr`Held back from customers`}</button>`}</div></div></div>`}).join("")}
+  <button class="btn ghost" data-a="binder">${tr`Open the binder (${Object.keys(S.seen).length}/${NCARDS} found)`}</button>`;
 VIEW.stock=()=>{const cs=inSt("case"),bx=inSt("box").sort((a,b)=>val(b)-val(a)),bk=inSt("bulk");
-  let h=`<div class="row"><h2 class="grow">Singles</h2><button class="btn ghost sm" data-a="market">Market demand</button></div><div class="seg">${[["case",`Case ${cs.length}/${slots()}`],["box",`Back ${bx.length}`],["bulk",`Bulk ${bk.length}`],["auc",`Auction ${inSt("auc").length}`]].map(([k,n])=>`<button class="${stockTab===k?"on":""}" data-a="stab" data-t="${k}">${n}</button>`).join("")}</div>`;
-  if(stockTab==="case")h+=cs.length?`<p class="sub">Customers only buy singles from the case. An orange sticker means you're 30% or more over market.</p><div class="grid">${cs.sort((a,b)=>val(b)-val(a)).map(i=>cellH(i,{price:1})).join("")}</div>`:`<div class="panel"><b>The case is empty.</b><p class="sub">Move cards in from the backroom, or let the shop pick your best ones.</p></div>`;
-  if(stockTab==="case")h+=`<button class="btn" data-a="fill" ${bx.length&&cs.length<slots()?"":"disabled"}>Fill the case with my best cards</button><button class="btn ghost" data-a="reprice" ${cs.length?"":"disabled"}>Re-sticker everything at market +10%</button>`;
-  if(stockTab==="box"){h+=`<p class="sub">${S.grades} of ${gradeCap()} gradings left today. Tap a card to price, grade or move it.</p><button class="btn ghost" data-a="tobulk" ${bx.some(i=>!i.g&&"CU".includes(CARDS[i.k].r))?"":"disabled"}>Send commons and uncommons to the bulk bin</button>`;
-    h+=bx.length?`<div class="grid">${bx.slice(0,60).map(i=>cellH(i,{value:1})).join("")}</div>${bx.length>60?`<p class="sub">+ ${bx.length-60} more low-value cards</p>`:""}`:`<div class="panel"><b>Nothing back here.</b><p class="sub">Rip some packs or buy a collection.</p></div>`}
-  if(stockTab==="bulk"){const tv=bk.reduce((a,i)=>a+val(i),0);h+=`<p class="sub">Browsers dig through the bin and pay 60% of market. No pricing needed. Worth ${fmt(tv*.6)} in total.</p>${bk.length?`<div class="grid four">${bk.sort((a,b)=>val(b)-val(a)).slice(0,40).map(i=>cellH(i)).join("")}</div>${bk.length>40?`<p class="sub">+ ${bk.length-40} more</p>`:""}`:""}`}
-  if(stockTab==="auc"){const au=inSt("auc");h+=`<p class="sub">Online auctions run three days and take a 15% fee. Results swing from 60% to 135% of market, better when the type is in demand. Up to three at once, for cards worth $5 or more.</p>${au.length?`<div class="grid">${au.map(i=>`<button class="cell" data-a="item" data-id="${i.id}">${cardH(CARDS[i.k],i)}<span class="tag pale">${i.ad}d left</span><span class="cap">${itemCap(i)} · ${CARDS[i.k].name}</span></button>`).join("")}</div>`:`<div class="panel"><b>No auctions running.</b><p class="sub">Open a card from the case or the backroom and choose List at auction.</p></div>`}`}
+  let h=`<div class="row"><h2 class="grow">${tr`Singles`}</h2><button class="btn ghost sm" data-a="market">${tr`Market demand`}</button></div><div class="seg">${[["case",tr`Case ${cs.length}/${slots()}`],["box",tr`Back ${bx.length}`],["bulk",tr`Bulk ${bk.length}`],["auc",tr`Auction ${inSt("auc").length}`]].map(([k,n])=>`<button class="${stockTab===k?"on":""}" data-a="stab" data-t="${k}">${n}</button>`).join("")}</div>`;
+  if(stockTab==="case")h+=cs.length?`<p class="sub">${tr`Customers only buy singles from the case. An orange sticker means you're 30% or more over market.`}</p><div class="grid">${cs.sort((a,b)=>val(b)-val(a)).map(i=>cellH(i,{price:1})).join("")}</div>`:`<div class="panel"><b>${tr`The case is empty.`}</b><p class="sub">${tr`Move cards in from the backroom, or let the shop pick your best ones.`}</p></div>`;
+  if(stockTab==="case")h+=`<button class="btn" data-a="fill" ${bx.length&&cs.length<slots()?"":"disabled"}>${tr`Fill the case with my best cards`}</button><button class="btn ghost" data-a="reprice" ${cs.length?"":"disabled"}>${tr`Re-sticker everything at market +10%`}</button>`;
+  if(stockTab==="box"){h+=`<p class="sub">${tr`${S.grades} of ${gradeCap()} gradings left today. Tap a card to price, grade or move it.`}</p><button class="btn ghost" data-a="tobulk" ${bx.some(i=>!i.g&&"CU".includes(CARDS[i.k].r))?"":"disabled"}>${tr`Send commons and uncommons to the bulk bin`}</button>`;
+    h+=bx.length?`<div class="grid">${bx.slice(0,60).map(i=>cellH(i,{value:1})).join("")}</div>${bx.length>60?`<p class="sub">${tr`+ ${bx.length-60} more low-value cards`}</p>`:""}`:`<div class="panel"><b>${tr`Nothing back here.`}</b><p class="sub">${tr`Rip some packs or buy a collection.`}</p></div>`}
+  if(stockTab==="bulk"){const tv=bk.reduce((a,i)=>a+val(i),0);h+=`<p class="sub">${tr`Browsers dig through the bin and pay 60% of market. No pricing needed. Worth ${fmt(tv*.6)} in total.`}</p>${bk.length?`<div class="grid four">${bk.sort((a,b)=>val(b)-val(a)).slice(0,40).map(i=>cellH(i)).join("")}</div>${bk.length>40?`<p class="sub">${tr`+ ${bk.length-40} more`}</p>`:""}`:""}`}
+  if(stockTab==="auc"){const au=inSt("auc");h+=`<p class="sub">${tr`Online auctions run three days and take a 15% fee. Results swing from 60% to 135% of market, better when the type is in demand. Up to three at once, for cards worth $5 or more.`}</p>${au.length?`<div class="grid">${au.map(i=>`<button class="cell" data-a="item" data-id="${i.id}">${cardH(CARDS[i.k],i)}<span class="tag pale">${tr`${i.ad}d left`}</span><span class="cap">${itemCap(i)} · ${CARDS[i.k].name}</span></button>`).join("")}</div>`:`<div class="panel"><b>${tr`No auctions running.`}</b><p class="sub">${tr`Open a card from the case or the backroom and choose List at auction.`}</p></div>`}`}
   return h};
-VIEW.deals=()=>`<h2>Collections for sale</h2><p class="sub">You see three cards off the top. The rest is a gamble. New listings every morning.</p>
-  ${S.deals.length?S.deals.map(d=>`<div class="panel"><div class="row"><div class="grow"><b>${d.title}</b><div class="sub">${d.who} · ${d.cards.length} cards</div></div><span class="tag hot" style="font-size:14px">${fmt(d.ask)}</span></div><div class="sub">${d.flavor}</div>
-   <div class="grid four">${d.peek.map(i=>{const[k,c]=d.cards[i];return`<div class="cell">${cardH(CARDS[k],{cond:c})}<span class="cap">${brkS(c)} · ${fmt(val({k,cond:c}))}</span></div>`}).join("")}<div class="cell"><span class="card blank"><span class="in">+${d.cards.length-3}</span></span><span class="cap">unseen</span></div></div>
-   <div class="row"><button class="btn grow" data-a="deal" data-id="${d.id}" ${S.cash<d.ask?"disabled":""}>Buy it</button><button class="btn ghost" data-a="lowball" data-id="${d.id}" ${S.cash<d.ask*.75?"disabled":""}>Offer ${fmt(priceRound(d.ask*.75))}</button></div></div>`).join(""):`<div class="panel"><b>Nobody's selling right now.</b><p class="sub">Check back tomorrow morning.</p></div>`}`;
+VIEW.deals=()=>`<h2>${tr`Collections for sale`}</h2><p class="sub">${tr`You see three cards off the top. The rest is a gamble. New listings every morning.`}</p>
+  ${S.deals.length?S.deals.map(d=>`<div class="panel"><div class="row"><div class="grow"><b>${dealT(d.title)}</b><div class="sub">${tr`${d.who} · ${d.cards.length} cards`}</div></div><span class="tag hot" style="font-size:14px">${fmt(d.ask)}</span></div><div class="sub">${tx(d.flavor)}</div>
+   <div class="grid four">${d.peek.map(i=>{const[k,c]=d.cards[i];return`<div class="cell">${cardH(CARDS[k],{cond:c})}<span class="cap">${brkS(c)} · ${fmt(val({k,cond:c}))}</span></div>`}).join("")}<div class="cell"><span class="card blank"><span class="in">+${d.cards.length-3}</span></span><span class="cap">${tr`unseen`}</span></div></div>
+   <div class="row"><button class="btn grow" data-a="deal" data-id="${d.id}" ${S.cash<d.ask?"disabled":""}>${tr`Buy it`}</button><button class="btn ghost" data-a="lowball" data-id="${d.id}" ${S.cash<d.ask*.75?"disabled":""}>${tr`Offer ${fmt(priceRound(d.ask*.75))}`}</button></div></div>`).join(""):`<div class="panel"><b>${tr`Nobody's selling right now.`}</b><p class="sub">${tr`Check back tomorrow morning.`}</p></div>`}`;
 VIEW.events=()=>{const tot=k=>S.packs[k];const best=unlocked().sort((a,b)=>tot(b.k)-tot(a.k))[0];
-  return`<h2>Tournaments</h2><p class="sub">Players pay entry, you put up packs as prizes. They all shop afterwards, and they want cards in the format you pick.</p>
-  ${S.tour?`<div class="panel"><h3>Scheduled for tonight</h3><b>${TIERS.find(t=>t.k===S.tour.t).n}</b><div class="sub">${ELS.find(e=>e.k===S.tour.el).n} format · ${S.tour.n} ${SETBY[S.tour.s].n} packs set aside as prizes</div><button class="btn ghost" data-a="tcancel" ${running?"disabled":""}>Cancel and take the packs back</button></div>`:
-  `<div class="panel"><h3>Format</h3><div class="chips">${ELS.map(e=>`<button class="chip ${evEl===e.k?"on":""}" data-a="evel" data-k="${e.k}"><span class="dot" style="--h:${e.h}"></span>${e.n}</button>`).join("")}</div>${tourWait()?`<div><b>The players need a breather.</b> Next event can run in ${tourWait()} day${tourWait()>1?"s":""}.</div>`:""}<div class="sub">You hold ${S.inv.filter(i=>i.st==="case"&&CARDS[i.k].el.k===evEl).length} ${ELS.find(e=>e.k===evEl).n} cards in the case.</div></div>
-  ${TIERS.map(t=>{const lock=t.lvl>S.lvl,ok=!lock&&!running&&tot(best.k)>=t.packs&&!tourWait();return`<div class="panel"><div class="row"><div class="grow"><b>${t.n}</b><div class="sub">${t.players} players · ${fmt(t.fee)} entry · +${t.cust} shoppers</div></div><span class="tag">+${fmt(t.players*t.fee)}</span></div>
-   <div class="sub">${lock?"Unlocks at shop level "+t.lvl+".":`Prize support: ${t.packs} sealed packs (you have ${tot(best.k)} ${best.n}).`}</div>${lock?"":`<button class="btn" data-a="tsched" data-k="${t.k}" ${ok?"":"disabled"}>Schedule for tonight</button>`}</div>`}).join("")}`}`};
+  return`<h2>${tr`Tournaments`}</h2><p class="sub">${tr`Players pay entry, you put up packs as prizes. They all shop afterwards, and they want cards in the format you pick.`}</p>
+  ${S.tour?`<div class="panel"><h3>${tr`Scheduled for tonight`}</h3><b>${tx(TIERS.find(t=>t.k===S.tour.t).n)}</b><div class="sub">${tr`${tx(ELS.find(e=>e.k===S.tour.el).n)} format · ${S.tour.n} ${SETBY[S.tour.s].n} packs set aside as prizes`}</div><button class="btn ghost" data-a="tcancel" ${running?"disabled":""}>${tr`Cancel and take the packs back`}</button></div>`:
+  `<div class="panel"><h3>${tr`Format`}</h3><div class="chips">${ELS.map(e=>`<button class="chip ${evEl===e.k?"on":""}" data-a="evel" data-k="${e.k}"><span class="dot" style="--h:${e.h}"></span>${tx(e.n)}</button>`).join("")}</div>${tourWait()?`<div>${tr`<b>The players need a breather.</b> Next event can run in ${plu(tourWait(),"day")}.`}</div>`:""}<div class="sub">${tr`You hold ${S.inv.filter(i=>i.st==="case"&&CARDS[i.k].el.k===evEl).length} ${tx(ELS.find(e=>e.k===evEl).n)} cards in the case.`}</div></div>
+  ${TIERS.map(t=>{const lock=t.lvl>S.lvl,ok=!lock&&!running&&tot(best.k)>=t.packs&&!tourWait();return`<div class="panel"><div class="row"><div class="grow"><b>${tx(t.n)}</b><div class="sub">${tr`${t.players} players · ${fmt(t.fee)} entry · +${t.cust} shoppers`}</div></div><span class="tag">+${fmt(t.players*t.fee)}</span></div>
+   <div class="sub">${lock?tr`Unlocks at shop level ${t.lvl}.`:tr`Prize support: ${t.packs} sealed packs (you have ${tot(best.k)} ${best.n}).`}</div>${lock?"":`<button class="btn" data-a="tsched" data-k="${t.k}" ${ok?"":"disabled"}>${tr`Schedule for tonight`}</button>`}</div>`}).join("")}`}`};
 
 /* ---------- actions ---------- */
 const A={};
@@ -1290,63 +1466,64 @@ A.mute=()=>{if(S.mute){S.mute=false;S.music=true}else if(S.music)S.music=false;e
 A.evel=d=>{evEl=d.k;render(1)};
 A.sell=d=>{S.sell[d.s]=!S.sell[d.s];save();render(1)};
 A.buy=d=>{const s=SETBY[d.s],n=+d.n,c=n===10?s.cost*9:s.cost;if(S.cash<c||allocLeft(s)<n)return;if(S.bought.d!==S.day)S.bought={d:S.day};S.bought[s.k]=(S.bought[s.k]||0)+n;money(-c);S.packs[s.k]+=n;snd("cash");save();render(1)};
-A.upg=d=>{const c=UPG[d.k].c*(S.upg[d.k]+1);if(S.cash<c||S.upg[d.k]>=4)return;money(-c);S.upg[d.k]++;if(d.k==="loupe")S.grades+=2;snd("rare");toast(UPG[d.k].n+" installed");save();render(1)};
+A.upg=d=>{const c=UPG[d.k].c*(S.upg[d.k]+1);if(S.cash<c||S.upg[d.k]>=4)return;money(-c);S.upg[d.k]++;if(d.k==="loupe")S.grades+=2;snd("rare");toast(tr`${tx(UPG[d.k].n)} installed`);save();render(1)};
 A.fill=()=>{const bx=inSt("box").sort((a,b)=>val(b)-val(a));let free=slots()-inSt("case").length;for(const it of bx){if(free--<=0)break;it.st="case";it.p=priceRound(val(it)*1.1)}save();render()};
-A.reprice=()=>{inSt("case").forEach(it=>it.p=priceRound(val(it)*1.1));toast("Fresh stickers on everything");save();render(1)};
-A.tobulk=()=>{let n=0;inSt("box").forEach(it=>{if(!it.g&&"CU".includes(CARDS[it.k].r)){it.st="bulk";n++}});toast(n+" cards tossed in the bulk bin");save();render()};
+A.reprice=()=>{inSt("case").forEach(it=>it.p=priceRound(val(it)*1.1));toast(tr`Fresh stickers on everything`);save();render(1)};
+A.tobulk=()=>{let n=0;inSt("box").forEach(it=>{if(!it.g&&"CU".includes(CARDS[it.k].r)){it.st="bulk";n++}});toast(tr`${n} cards tossed in the bulk bin`);save();render()};
 A.item=d=>openItem(+d.id);
-A.auction=d=>{const it=S.inv.find(i=>i.id==d.id);if(!it)return;if(inSt("auc").length>=3)return toast("Three auctions are already running");it.st="auc";it.ad=3;toast("Listed. Bidding closes in 3 days");save();A.close()};
+A.auction=d=>{const it=S.inv.find(i=>i.id==d.id);if(!it)return;if(inSt("auc").length>=3)return toast(tr`Three auctions are already running`);it.st="auc";it.ad=3;toast(tr`Listed. Bidding closes in 3 days`);save();A.close()};
 A.unauction=d=>{const it=S.inv.find(i=>i.id==d.id);if(it){it.st="box";save()}A.close()};
-A.hire=d=>{const u=STAFF[d.k];if(S.staff[d.k]||u.lvl>S.lvl||S.cash<u.w*3)return;money(-u.w*3);S.staff[d.k]=1;if(d.k==="grader")S.grades+=3;snd("rare");toast(u.n+" starts today");save();render(1)};
+A.hire=d=>{const u=STAFF[d.k];if(S.staff[d.k]||u.lvl>S.lvl||S.cash<u.w*3)return;money(-u.w*3);S.staff[d.k]=1;if(d.k==="grader")S.grades+=3;snd("rare");toast(tr`${tx(u.n)} starts today`);save();render(1)};
 A.fire=d=>{S.staff[d.k]=0;S.grades=Math.min(S.grades,gradeCap());save();render(1)};
-A.wish=d=>{const w=S.wants.find(x=>x.k===d.k),it=w&&wishCopy(w);if(!it)return;const p=Math.round(val(it)*150)/100;S.inv=S.inv.filter(i=>i!==it);S.wants=S.wants.filter(x=>x!==w);money(p);gainXp(12);st("wish");snd("holo");toast(w.who+" is thrilled · +"+fmt(p));save();render(1)};
-A.goals=()=>sheet(`<button class="x" data-a="close" aria-label="Close">✕</button><h2>Goals</h2><p class="sub">Each one pays a cash bonus the moment you hit it.</p>${GOALS.map(g=>`<div class="kv"><span class="${S.goals[g.k]?"up":""}">${S.goals[g.k]?"✓ ":""}${g.n}</span><b class="num">${fmt(g.r)}</b></div>`).join("")}`);
-A.market=()=>sheet(`<button class="x" data-a="close" aria-label="Close">✕</button><h2>Market board</h2>`+marketH());
-A.moveshop=()=>sheet(`<button class="x" data-a="close" aria-label="Close">✕</button><h2>Move the shop</h2><p class="sub">A better address brings more people, or richer ones. The landlord wants more every night.</p>${LOCS.map(l=>{const cur=l.k===S.loc,lock=l.lvl>S.lvl,fee=Math.max(60,l.cost);return`<div class="panel"><div class="row"><div class="grow"><b>${l.n}</b><div class="sub">${l.d}</div></div>${cur?'<span class="tag pale">YOU ARE HERE</span>':""}</div>
-   <div class="tiles"><div class="tile"><b>${l.cust?"+"+l.cust:"±0"}</b><span>customers a day</span></div><div class="tile"><b>${l.wtp===1?"±0":"+"+Math.round((l.wtp-1)*100)+"%"}</b><span>what they'll pay</span></div><div class="tile"><b>${fmt(12+6*S.lvl+l.rent)}</b><span>rent a night</span></div></div>
-   <div class="sub">${Math.round(l.pk*100)}% come for sealed packs, ${Math.round((.82-l.pk)*100)}% for singles, the rest to sell.</div>
-   ${cur?"":lock?`<div class="sub">Landlords here want a shop with level ${l.lvl} reputation.</div>`:`<button class="btn" data-a="reloc" data-k="${l.k}" ${S.cash<fee||running?"disabled":""}>Move here · ${fmt(fee)}</button>`}</div>`}).join("")}`);
-A.reloc=d=>{const l=LOCS.find(x=>x.k===d.k),fee=Math.max(60,l.cost);if(running||l.lvl>S.lvl||S.cash<fee||l.k===S.loc)return;money(-fee);S.loc=l.k;snd("holo");toast("Boxes packed. Welcome to "+l.n+"!");save();A.close()};
+A.wish=d=>{const w=S.wants.find(x=>x.k===d.k),it=w&&wishCopy(w);if(!it)return;const p=Math.round(val(it)*150)/100;S.inv=S.inv.filter(i=>i!==it);S.wants=S.wants.filter(x=>x!==w);money(p);gainXp(12);st("wish");snd("holo");toast(tr`${w.who} is thrilled · +${fmt(p)}`);save();render(1)};
+A.goals=()=>sheet(`<button class="x" data-a="close" aria-label="Close">✕</button><h2>${tr`Goals`}</h2><p class="sub">${tr`Each one pays a cash bonus the moment you hit it.`}</p>${GOALS.map(g=>`<div class="kv"><span class="${S.goals[g.k]?"up":""}">${S.goals[g.k]?"✓ ":""}${tx(g.n)}</span><b class="num">${fmt(g.r)}</b></div>`).join("")}`);
+A.market=()=>sheet(`<button class="x" data-a="close" aria-label="Close">✕</button><h2>${tr`Market board`}</h2>`+marketH());
+A.moveshop=()=>sheet(`<button class="x" data-a="close" aria-label="Close">✕</button><h2>${tr`Move the shop`}</h2><p class="sub">${tr`A better address brings more people, or richer ones. The landlord wants more every night.`}</p>${LOCS.map(l=>{const cur=l.k===S.loc,lock=l.lvl>S.lvl,fee=Math.max(60,l.cost);return`<div class="panel"><div class="row"><div class="grow"><b>${tx(l.n)}</b><div class="sub">${tx(l.d)}</div></div>${cur?`<span class="tag pale">${tr`YOU ARE HERE`}</span>`:""}</div>
+   <div class="tiles"><div class="tile"><b>${l.cust?"+"+l.cust:"±0"}</b><span>${tr`customers a day`}</span></div><div class="tile"><b>${l.wtp===1?"±0":"+"+Math.round((l.wtp-1)*100)+"%"}</b><span>${tr`what they'll pay`}</span></div><div class="tile"><b>${fmt(12+6*S.lvl+l.rent)}</b><span>${tr`rent a night`}</span></div></div>
+   <div class="sub">${tr`${Math.round(l.pk*100)}% come for sealed packs, ${Math.round((.82-l.pk)*100)}% for singles, the rest to sell.`}</div>
+   ${cur?"":lock?`<div class="sub">${tr`Landlords here want a shop with level ${l.lvl} reputation.`}</div>`:`<button class="btn" data-a="reloc" data-k="${l.k}" ${S.cash<fee||running?"disabled":""}>${tr`Move here · ${fmt(fee)}`}</button>`}</div>`}).join("")}`);
+A.reloc=d=>{const l=LOCS.find(x=>x.k===d.k),fee=Math.max(60,l.cost);if(running||l.lvl>S.lvl||S.cash<fee||l.k===S.loc)return;money(-fee);S.loc=l.k;snd("holo");toast(tr`Boxes packed. Welcome to ${tx(l.n)}!`);save();A.close()};
 
 A.close=()=>{$("#sheet").classList.remove("on");render(1)};
+A.lang=()=>{LANG=LANG==="de"?"en":"de";try{localStorage.setItem("packrat-lang",LANG)}catch(e){}document.documentElement.lang=LANG;sceneSig="";render(1)};
 A.move=d=>{const it=S.inv.find(i=>i.id==d.id);if(!it)return;
-  if(d.to==="case"){if(inSt("case").length>=slots())return toast("The case is full");it.p=it.p||priceRound(val(it)*1.1)}
+  if(d.to==="case"){if(inSt("case").length>=slots())return toast(tr`The case is full`);it.p=it.p||priceRound(val(it)*1.1)}
   it.st=d.to;save();A.close()};
 A.price=d=>{const it=S.inv.find(i=>i.id==d.id);it.p=priceRound(d.m?val(it)*d.m:it.p*(1+ +d.n));save();openItem(it.id)};
 A.grade=async d=>{const it=S.inv.find(i=>i.id==d.id);if(!it||it.g||S.grades<1||S.cash<10)return;
-  if(it.fake){money(-10);S.grades--;S.inv=S.inv.filter(i=>i!==it);st("fake");snd("no");save();return sheet(`<h2>Counterfeit</h2><p class="sub">Under the loupe the print pattern is wrong. This ${CARDS[it.k].name} is a fake and goes in the bin. At least you caught it before a customer did.</p><button class="btn" data-a="close">Lesson learned</button>`)}money(-10);S.grades--;it.g=1;const was=it.p?it.p/ (CARDS[it.k].base*(S.mkt[it.k]||1)*rawF(it.cond)):0;save();
+  if(it.fake){money(-10);S.grades--;S.inv=S.inv.filter(i=>i!==it);st("fake");snd("no");save();return sheet(`<h2>${tr`Counterfeit`}</h2><p class="sub">${tr`Under the loupe the print pattern is wrong. This ${CARDS[it.k].name} is a fake and goes in the bin. At least you caught it before a customer did.`}</p><button class="btn" data-a="close">${tr`Lesson learned`}</button>`)}money(-10);S.grades--;it.g=1;const was=it.p?it.p/ (CARDS[it.k].base*(S.mkt[it.k]||1)*rawF(it.cond)):0;save();
   const c=CARDS[it.k],sub=[0,0,0,0].map(()=>Math.min(10,it.cond+(rnd()<.45?1:0)));sub[Math.floor(rnd(4))]=it.cond;
-  const box=$("#sheet .box");box.innerHTML=`<h2>Under the loupe</h2><div class="row" style="align-items:flex-start"><div style="width:42%">${cardH(c,{cond:it.cond})}</div><div class="grow" id="gr"></div></div><div id="gres"></div>`;
-  const L=["Centering","Corners","Edges","Surface"];
+  const box=$("#sheet .box");box.innerHTML=`<h2>${tr`Under the loupe`}</h2><div class="row" style="align-items:flex-start"><div style="width:42%">${cardH(c,{cond:it.cond})}</div><div class="grow" id="gr"></div></div><div id="gres"></div>`;
+  const L=["Centering","Corners","Edges","Surface"].map(tx);
   for(let i=0;i<4;i++){await sleep(520);snd("tick");const g=$("#gr");if(!g)return;g.insertAdjacentHTML("beforeend",`<div class="kv"><span>${L[i]}</span><b class="num">${sub[i]}</b></div>`)}
   await sleep(750);if(!$("#gres"))return;const v=val(it);if(it.st==="case")it.p=priceRound(v*(was||1.1));save();
   snd(it.cond===10?"secret":it.cond>=9?"holo":it.cond>=7?"rare":"no");if(it.cond===10){buzz([40,40,120]);gainXp(10);st("ten");save()}
-  $("#gres").innerHTML=`<div class="panel" style="align-items:center;text-align:center"><div style="font:400 54px/1 var(--display);color:${it.cond>=9?"var(--sticker)":it.cond>=7?"var(--paper)":"var(--bad)"}">${it.cond}</div><b>${GN[it.cond]}</b><div class="sub">Slabbed and worth <b class="num">${fmt(v)}</b> now.</div></div><button class="btn" data-a="item" data-id="${it.id}" style="width:100%;margin-top:12px">Nice</button>`};
+  $("#gres").innerHTML=`<div class="panel" style="align-items:center;text-align:center"><div style="font:400 54px/1 var(--display);color:${it.cond>=9?"var(--sticker)":it.cond>=7?"var(--paper)":"var(--bad)"}">${it.cond}</div><b>${GN[it.cond]}</b><div class="sub">${tr`Slabbed and worth <b class="num">${fmt(v)}</b> now.`}</div></div><button class="btn" data-a="item" data-id="${it.id}" style="width:100%;margin-top:12px">${tr`Nice`}</button>`};
 function openItem(id){const it=S.inv.find(i=>i.id===id);if(!it)return A.close();const c=CARDS[it.k],v=val(it),same=S.inv.filter(i=>i.k===it.k).length,m=S.mkt[it.k]||1;
-  let h=`<button class="x" data-a="close" aria-label="Close">✕</button><div class="row" style="align-items:flex-start"><div style="width:44%;flex:none">${cardH(c,it)}</div><div class="grow" style="display:flex;flex-direction:column;gap:6px"><h2>${c.name}</h2><div class="sub">${c.set.n} · ${RN[c.r]} · ${c.el.n}</div>
-   <div class="kv"><span>Condition</span><b>${it.g?"PRG "+it.cond+" "+GN[it.cond]:brk(it.cond)}</b></div><div class="kv"><span>Market value</span><b class="num">${fmt(v)}</b></div><div class="kv"><span>Trend</span><b class="num ${m>1.05?"up":m<.95?"down":""}">${m>=1?"+":""}${Math.round((m-1)*100)}%</b></div><div class="kv"><span>${c.el.n} demand</span><b class="${S.dem[c.el.k]>=1.1?"up":S.dem[c.el.k]<.9?"down":""}">${demWord(S.dem[c.el.k])}</b></div><div class="kv"><span>You own</span><b class="num">${same}</b></div></div></div>`;
-  if(it.st==="auc")return sheet(h+`<div class="panel"><b>At auction, ${it.ad} day${it.ad>1?"s":""} to go.</b><div class="sub">Expect roughly ${fmt(v*.51)} to ${fmt(v*1.15)} after the 15% fee.</div></div><button class="btn ghost" data-a="unauction" data-id="${id}">Pull the listing</button>`);
-  if(it.st==="case")h+=`<div class="panel"><div class="row"><h3 class="grow">Your sticker</h3><span class="tag" style="font-size:16px">${fmt(it.p)}</span><span class="sub num">${Math.round(it.p/v*100)}% of market</span></div>
-   <div class="row"><button class="btn ghost sm grow" data-a="price" data-id="${id}" data-n="-.05">−5%</button><button class="btn ghost sm grow" data-a="price" data-id="${id}" data-m=".9">Quick sale</button><button class="btn ghost sm grow" data-a="price" data-id="${id}" data-m="1">Market</button><button class="btn ghost sm grow" data-a="price" data-id="${id}" data-m="1.25">Greedy</button><button class="btn ghost sm grow" data-a="price" data-id="${id}" data-n=".05">+5%</button></div></div>`;
-  if(!it.g)h+=`<button class="btn hot" data-a="grade" data-id="${id}" ${S.grades>0&&S.cash>=10?"":"disabled"}>Grade it · $10 · ${S.grades} left today</button><p class="sub">${it.cond>=7?"A Near Mint card can come back anywhere from 7 to 10. A 10 sells for 3× raw, a 7 for less than raw.":"Grading a worn card rarely pays, but the slab makes the grade official."}</p>`;
-  h+=`<div class="row">${it.st!=="case"?`<button class="btn grow" data-a="move" data-id="${id}" data-to="case">Put in the case</button>`:""}${it.st!=="box"?`<button class="btn ghost grow" data-a="move" data-id="${id}" data-to="box">To the backroom</button>`:""}${it.st!=="bulk"&&!it.g?`<button class="btn ghost grow" data-a="move" data-id="${id}" data-to="bulk">Bulk bin</button>`:""}</div>`;
-  if(v>=5)h+=`<button class="btn ghost" data-a="auction" data-id="${id}">List at auction · 3 days</button>`;
+  let h=`<button class="x" data-a="close" aria-label="Close">✕</button><div class="row" style="align-items:flex-start"><div style="width:44%;flex:none">${cardH(c,it)}</div><div class="grow" style="display:flex;flex-direction:column;gap:6px"><h2>${c.name}</h2><div class="sub">${c.set.n} · ${RN[c.r]} · ${tx(c.el.n)}</div>
+   <div class="kv"><span>${tr`Condition`}</span><b>${it.g?"PRG "+it.cond+" "+GN[it.cond]:brk(it.cond)}</b></div><div class="kv"><span>${tr`Market value`}</span><b class="num">${fmt(v)}</b></div><div class="kv"><span>${tr`Trend`}</span><b class="num ${m>1.05?"up":m<.95?"down":""}">${m>=1?"+":""}${Math.round((m-1)*100)}%</b></div><div class="kv"><span>${tr`${tx(c.el.n)} demand`}</span><b class="${S.dem[c.el.k]>=1.1?"up":S.dem[c.el.k]<.9?"down":""}">${demWord(S.dem[c.el.k])}</b></div><div class="kv"><span>${tr`You own`}</span><b class="num">${same}</b></div></div></div>`;
+  if(it.st==="auc")return sheet(h+`<div class="panel"><b>${tr`At auction, ${plu(it.ad,"day")} to go.`}</b><div class="sub">${tr`Expect roughly ${fmt(v*.51)} to ${fmt(v*1.15)} after the 15% fee.`}</div></div><button class="btn ghost" data-a="unauction" data-id="${id}">${tr`Pull the listing`}</button>`);
+  if(it.st==="case")h+=`<div class="panel"><div class="row"><h3 class="grow">${tr`Your sticker`}</h3><span class="tag" style="font-size:16px">${fmt(it.p)}</span><span class="sub num">${tr`${Math.round(it.p/v*100)}% of market`}</span></div>
+   <div class="row"><button class="btn ghost sm grow" data-a="price" data-id="${id}" data-n="-.05">−5%</button><button class="btn ghost sm grow" data-a="price" data-id="${id}" data-m=".9">${tr`Quick sale`}</button><button class="btn ghost sm grow" data-a="price" data-id="${id}" data-m="1">${tr`Market`}</button><button class="btn ghost sm grow" data-a="price" data-id="${id}" data-m="1.25">${tr`Greedy`}</button><button class="btn ghost sm grow" data-a="price" data-id="${id}" data-n=".05">+5%</button></div></div>`;
+  if(!it.g)h+=`<button class="btn hot" data-a="grade" data-id="${id}" ${S.grades>0&&S.cash>=10?"":"disabled"}>${tr`Grade it · $10 · ${S.grades} left today`}</button><p class="sub">${it.cond>=7?tr`A Near Mint card can come back anywhere from 7 to 10. A 10 sells for 3× raw, a 7 for less than raw.`:tr`Grading a worn card rarely pays, but the slab makes the grade official.`}</p>`;
+  h+=`<div class="row">${it.st!=="case"?`<button class="btn grow" data-a="move" data-id="${id}" data-to="case">${tr`Put in the case`}</button>`:""}${it.st!=="box"?`<button class="btn ghost grow" data-a="move" data-id="${id}" data-to="box">${tr`To the backroom`}</button>`:""}${it.st!=="bulk"&&!it.g?`<button class="btn ghost grow" data-a="move" data-id="${id}" data-to="bulk">${tr`Bulk bin`}</button>`:""}</div>`;
+  if(v>=5)h+=`<button class="btn ghost" data-a="auction" data-id="${id}">${tr`List at auction · 3 days`}</button>`;
   sheet(h)}
 function sheet(h){const s=$("#sheet");s.innerHTML=`<div class="box" style="position:relative">${h}</div>`;s.classList.add("on")}
-A.binder=()=>sheet(`<button class="x" data-a="close" aria-label="Close">✕</button><h2>The binder</h2><p class="sub">Every card you've ever had in your hands.</p>${SETS.map(s=>{const got=BYSET[s.k].filter(c=>S.seen[c.k]).length;return`<h3 style="margin-top:6px">${s.n} · ${got}/24</h3><div class="grid four">${BYSET[s.k].map(c=>S.seen[c.k]?`<div class="cell">${cardH(c)}</div>`:`<div class="cell"><span class="card blank"><span class="in">${String(c.no).padStart(2,"0")}</span></span></div>`).join("")}</div>`}).join("")}`);
+A.binder=()=>sheet(`<button class="x" data-a="close" aria-label="Close">✕</button><h2>${tr`The binder`}</h2><p class="sub">${tr`Every card you've ever had in your hands.`}</p>${SETS.map(s=>{const got=BYSET[s.k].filter(c=>S.seen[c.k]).length;return`<h3 style="margin-top:6px">${s.n} · ${got}/24</h3><div class="grid four">${BYSET[s.k].map(c=>S.seen[c.k]?`<div class="cell">${cardH(c)}</div>`:`<div class="cell"><span class="card blank"><span class="in">${String(c.no).padStart(2,"0")}</span></span></div>`).join("")}</div>`}).join("")}`);
 
 /* deals */
 function buyDeal(d,price){money(-price);S.deals=S.deals.filter(x=>x!==d);const got=d.cards.map(([k,c])=>addItem(k,c));const tv=got.reduce((a,[i])=>a+val(i),0);
   const top=got.slice().sort((a,b)=>val(b[0])-val(a[0])).slice(0,6);const hit=CARDS[top[0][0].k].r;snd(hit==="S"?"secret":hit==="H"?"holo":"rare");gainXp(5);save();
-  sheet(`<button class="x" data-a="close" aria-label="Close">✕</button><h2>${tv>price*1.3?"What a haul":tv>price*.8?"Fair enough":"Ouch"}</h2><p class="sub">${d.cards.length} cards for ${fmt(price)}. Raw market value about <b class="num ${tv>price?"up":"down"}">${fmt(tv)}</b>. It's all in the backroom.</p><h3>Best finds</h3><div class="grid">${top.map(([i,n])=>cellH(i,{value:1,isNew:n})).join("")}</div><button class="btn" data-a="close">Into the backroom</button>`)}
+  sheet(`<button class="x" data-a="close" aria-label="Close">✕</button><h2>${tv>price*1.3?tr`What a haul`:tv>price*.8?tr`Fair enough`:tr`Ouch`}</h2><p class="sub">${tr`${d.cards.length} cards for ${fmt(price)}. Raw market value about <b class="num ${tv>price?"up":"down"}">${fmt(tv)}</b>. It's all in the backroom.`}</p><h3>${tr`Best finds`}</h3><div class="grid">${top.map(([i,n])=>cellH(i,{value:1,isNew:n})).join("")}</div><button class="btn" data-a="close">${tr`Into the backroom`}</button>`)}
 A.deal=d=>{const x=S.deals.find(i=>i.id==d.id);if(x&&S.cash>=x.ask)buyDeal(x,x.ask)};
 A.lowball=d=>{const x=S.deals.find(i=>i.id==d.id);if(!x)return;const p=priceRound(x.ask*.75);if(S.cash<p)return;
-  if(rnd()<.42){toast(x.who+" takes "+fmt(p));buyDeal(x,p)}else{S.deals=S.deals.filter(i=>i!==x);snd("no");toast(x.who+" is insulted and pulls the listing");save();render(1)}};
+  if(rnd()<.42){toast(tr`${x.who} takes ${fmt(p)}`);buyDeal(x,p)}else{S.deals=S.deals.filter(i=>i!==x);snd("no");toast(tr`${x.who} is insulted and pulls the listing`);save();render(1)}};
 
 /* tournaments */
 const tourWait=()=>Math.max(0,(S.tourNext||0)-S.day);
 A.tsched=d=>{const t=TIERS.find(t=>t.k===d.k),best=unlocked().sort((a,b)=>S.packs[b.k]-S.packs[a.k])[0];if(S.tour||running||S.packs[best.k]<t.packs||tourWait()>0)return;
-  S.packs[best.k]-=t.packs;S.tour={t:t.k,el:evEl,s:best.k,n:t.packs};S.tourNext=S.day+t.cd;snd("rare");toast(t.n+" is on for tonight");save();render()};
+  S.packs[best.k]-=t.packs;S.tour={t:t.k,el:evEl,s:best.k,n:t.packs};S.tourNext=S.day+t.cd;snd("rare");toast(tr`${tx(t.n)} is on for tonight`);save();render()};
 A.tcancel=()=>{if(!S.tour||running)return;S.tourNext=0;S.packs[S.tour.s]+=S.tour.n;S.tour=null;save();render()};
 
 /* ---------- pack ripping ---------- */
@@ -1354,18 +1531,18 @@ A.rip=d=>{const n=+d.n||1;if((S.packs[d.s]||0)<n)return;rip={s:d.s,n,stage:"seal
 A.ripx=()=>{rip=null;$("#rip").classList.remove("on");render(1)};
 function renderRip(){const el=$("#rip"),s=SETBY[rip.s];el.className="ov on";
   let h=`<button class="x" data-a="ripx" aria-label="Close">✕</button>`;
-  if(rip.stage==="sealed")h+=`<div class="stage"><button class="bigpk" data-a="tear" style="--c:${s.col}"><span class="lid"></span>${pkH(s)}${rip.n>1?`<span class="x5">×${rip.n}</span>`:""}</button></div><div class="hint"><b>${rip.n>1?`Tap to tear open all ${rip.n}`:"Tap the pack to tear it open"}</b><br>${S.packs[rip.s]} ${s.n} left</div>`;
-  else if(rip.stage==="cards")h+=`<div class="rays"></div><div class="stage"><button class="pile" data-a="flip" aria-label="Flip next card">${rip.cards.map(([it],i)=>`<span class="pc${i===4?" slow":""}" style="z-index:${9-i};translate:${i*1.5}px ${-i*2}px"><span class="fl"><span class="b">${backH}</span><span class="f">${cardH(CARDS[it.k],it)}</span></span></span>`).join("")}</button></div><div class="hint" id="rh">${rip.n>1?`${rip.rest.length} commons and uncommons sorted away.<br><b>Tap to flip your ${rip.n} rare slots</b>`:"<b>Tap to flip</b>"}</div>`;
+  if(rip.stage==="sealed")h+=`<div class="stage"><button class="bigpk" data-a="tear" style="--c:${s.col}"><span class="lid"></span>${pkH(s)}${rip.n>1?`<span class="x5">×${rip.n}</span>`:""}</button></div><div class="hint"><b>${rip.n>1?tr`Tap to tear open all ${rip.n}`:tr`Tap the pack to tear it open`}</b><br>${tr`${S.packs[rip.s]} ${s.n} left`}</div>`;
+  else if(rip.stage==="cards")h+=`<div class="rays"></div><div class="stage"><button class="pile" data-a="flip" aria-label="Flip next card">${rip.cards.map(([it],i)=>`<span class="pc${i===4?" slow":""}" style="z-index:${9-i};translate:${i*1.5}px ${-i*2}px"><span class="fl"><span class="b">${backH}</span><span class="f">${cardH(CARDS[it.k],it)}</span></span></span>`).join("")}</button></div><div class="hint" id="rh">${rip.n>1?tr`${rip.rest.length} commons and uncommons sorted away.<br><b>Tap to flip your ${rip.n} rare slots</b>`:tr`<b>Tap to flip</b>`}</div>`;
   else{const m=rip.n>1,rest=rip.rest||[],rv=rest.reduce((a,[i])=>a+val(i),0),tv=rip.cards.reduce((a,[i])=>a+val(i),0)+rv,pc=s.cost*rip.n,nn=rest.filter(x=>x[1]).length;if(!m)S.best=Math.max(S.best||0,tv);
-    h+=`<h2>${tv>pc*4?(m?"Huge haul!":"Huge pack!"):tv>pc*1.5?(m?"Solid haul":"Solid pack"):"Bulk city"}</h2><div class="sumrow">${rip.cards.map(([i,n])=>`<div class="cell">${n?'<span class="new">NEW</span>':""}${cardH(CARDS[i.k],i)}<span class="cap">${fmt(val(i))}</span></div>`).join("")}</div>
-    <div class="hint">${m?`+ ${rest.length} more cards worth ${fmt(rv)}${nn?` · ${nn} new`:""}<br>${rip.n} packs, total`:"Pack value"} <span class="tag ${tv>pc?"hot":""}" style="font-size:15px">${fmt(tv)}</span><br>Cards are in the backroom.</div>
-    <div class="row" style="width:100%">${m&&S.packs[rip.s]>=rip.n?`<button class="btn hot grow" data-a="rip" data-s="${rip.s}" data-n="${rip.n}">Rip ${rip.n} more (${S.packs[rip.s]})</button>`:`<button class="btn hot grow" data-a="rip" data-s="${rip.s}" ${S.packs[rip.s]?"":"disabled"}>Rip another (${S.packs[rip.s]})</button>`}<button class="btn ghost" data-a="ripx">Done</button></div>`}
+    h+=`<h2>${tv>pc*4?(m?tr`Huge haul!`:tr`Huge pack!`):tv>pc*1.5?(m?tr`Solid haul`:tr`Solid pack`):tr`Bulk city`}</h2><div class="sumrow">${rip.cards.map(([i,n])=>`<div class="cell">${n?`<span class="new">${tr`NEW`}</span>`:""}${cardH(CARDS[i.k],i)}<span class="cap">${fmt(val(i))}</span></div>`).join("")}</div>
+    <div class="hint">${m?tr`+ ${rest.length} more cards worth ${fmt(rv)}`+(nn?tr` · ${nn} new`:"")+"<br>"+tr`${rip.n} packs, total`:tr`Pack value`} <span class="tag ${tv>pc?"hot":""}" style="font-size:15px">${fmt(tv)}</span><br>${tr`Cards are in the backroom.`}</div>
+    <div class="row" style="width:100%">${m&&S.packs[rip.s]>=rip.n?`<button class="btn hot grow" data-a="rip" data-s="${rip.s}" data-n="${rip.n}">${tr`Rip ${rip.n} more (${S.packs[rip.s]})`}</button>`:`<button class="btn hot grow" data-a="rip" data-s="${rip.s}" ${S.packs[rip.s]?"":"disabled"}>${tr`Rip another (${S.packs[rip.s]})`}</button>`}<button class="btn ghost" data-a="ripx">${tr`Done`}</button></div>`}
   el.innerHTML=h}
 A.tear=()=>{if(!rip||rip.stage!=="sealed")return;rip.stage="tearing";S.packs[rip.s]-=rip.n;if(rip.n>1){const ps=Array.from({length:rip.n},()=>rollPack(rip.s)),o="CURHS";rip.rest=ps.flatMap(p=>p.slice(0,4));rip.cards=ps.map(p=>p[4]).sort((a,b)=>o.indexOf(CARDS[a[0].k].r)-o.indexOf(CARDS[b[0].k].r)||val(a[0])-val(b[0]))}else rip.cards=rollPack(rip.s);rip.i=-1;save();
   const p=$("#rip .bigpk");p.classList.add("shake");snd("tear");buzz(30);
   setTimeout(()=>p.classList.add("torn"),380);setTimeout(()=>{if(rip&&rip.stage==="tearing"){rip.stage="cards";renderRip()}},1300)};
 function reveal(i,els,hint){const R=$("#rip"),[it,isNew]=rip.cards[i],c=CARDS[it.k];rip.i=i;els[i].classList.add("up");
-  hint.innerHTML=`${c.name} · ${RN[c.r]} · <b>${fmt(val(it))}</b>${isNew?" · NEW":""}`;
+  hint.innerHTML=`${c.name} · ${RN[c.r]} · <b>${fmt(val(it))}</b>${isNew?" · "+tr`NEW`:""}`;
   const big="HS".includes(c.r);
   if(i===4){R.classList.add("hit"+c.r);els[4].classList.add("big");
     setTimeout(()=>{if(!rip)return;R.insertAdjacentHTML("beforeend",`<div class="stamp s${c.r}">${c.r==="S"?"SECRET RARE!!":c.r==="H"?"HOLO!":"Rare"}</div>`);
@@ -1380,7 +1557,7 @@ A.flip=()=>{if(!rip||rip.stage!=="cards")return;const R=$("#rip"),els=[...docume
   if(rip.i>=4){els[4].classList.add("gone");rip.stage="wait";return setTimeout(()=>{if(rip){rip.stage="done";renderRip()}},350)}
   if(rip.i>=0)els[rip.i].classList.add("gone");
   if(rip.i===3){
-    if(!rip.teased){rip.teased=1;R.classList.add("last");hint.innerHTML=(rip.n>1?"<b>Last one. Your best pull.</b>":"<b>Last card. The rare slot.</b>")+"<br>Tap when you dare…";snd("tick");return}
+    if(!rip.teased){rip.teased=1;R.classList.add("last");hint.innerHTML=(rip.n>1?tr`<b>Last one. Your best pull.</b>`:tr`<b>Last card. The rare slot.</b>`)+"<br>"+tr`Tap when you dare…`;snd("tick");return}
     rip.stage="charge";els[4].classList.add("charge");hint.innerHTML="<b>…</b>";snd("drum");buzz([20,160,20,130,20,100,20,70,20,50,20,30,20,20,20]);
     return setTimeout(()=>{if(!rip)return;rip.stage="cards";els[4].classList.remove("charge");reveal(4,els,hint)},1550)}
   reveal(rip.i+1,els,hint)};
@@ -1391,94 +1568,94 @@ const rent=()=>BAL.rent0+BAL.rent1*S.lvl+loc().rent;
 const relDay=()=>SETS.find(s=>s.rel>1&&s.rel===S.day);
 const custCount=()=>Math.round((8+1.5*S.lvl+2*S.upg.sign+loc().cust+(S.tour?TIERS.find(t=>t.k===S.tour.t).cust:0)+(relDay()?8:0))*(S.wx?S.wx.c:1));
 function say(e){feed.push(e);if(e.who)sceneCust(e.who,e.bub,e.bc);if(tab==="counter")render();return e}
-function ask(e){if(S.staff.clerk&&e.auto){const b=e.btns.find(b=>b[1]===e.auto);e.btns=null;e.done="Your clerk: "+b[0].toLowerCase()+".";say(e);return sleep(260).then(()=>e.auto)}
+function ask(e){if(S.staff.clerk&&e.auto){const b=e.btns.find(b=>b[1]===e.auto);e.btns=null;e.done=tr`Your clerk: ${b[0].toLowerCase()}.`;say(e);return sleep(260).then(()=>e.auto)}
   return new Promise(res=>{pending={e,res};say(e);if(tab!=="counter")render(1)})}
 A.ans=d=>{if(!pending)return;const p=pending;pending=null;p.e.done=p.e.btns.find(b=>b[1]===d.v)[3]||"";p.e.btns=null;p.res(d.v);render(1)};
 function sellItem(it,price){S.inv=S.inv.filter(i=>i!==it);money(price);D.single+=price;D.singleN++;st("sold");gainXp(1+Math.sqrt(price)/2);snd("cash")}
 async function customer(focus){const who=pick(NAMES),x=rnd(),LC=loc(),W=S.wx||{},pk=Math.min(.6,LC.pk+(W.pk||0)+(relDay()?.2:0));
-  if(x<.82-pk){const cs=inSt("case");if(!cs.length){say({who,bub:"Empty?",bc:"bad",html:"looks at the empty case and leaves."});return bulkGrab(who)}
+  if(x<.82-pk){const cs=inSt("case");if(!cs.length){say({who,bub:tr`Empty?`,bc:"bad",html:tr`looks at the empty case and leaves.`});return bulkGrab(who)}
     const fm=focus?cs.filter(i=>CARDS[i.k].el.k===focus):[],hot=fm.length&&rnd()<.7,it=wpick(hot?fm:cs,i=>Math.pow(S.dem[CARDS[i.k].el.k],2)),c=CARDS[it.k],v=val(it),wtp=v*rnd(BAL.wlo,BAL.whi)*(1+.015*S.lvl)*(hot?1.2:1)*LC.wtp*(W.w||1)*(hype(c.set)?1.15:1)*Math.pow(S.dem[c.el.k],.6)*(it.g&&LC.k==="arcade"?1.1:1),mini=cardH(c,it);
-    if(it.fake&&it.p<=wtp*1.3&&rnd()<.5){S.inv=S.inv.filter(i=>i!==it);S.xp=Math.max(0,S.xp-8);snd("no");say({who,bub:"It's fake!",bc:"bad",card:mini,html:`holds <b>${c.name}</b> up to the light. <b>"This is a counterfeit."</b> It goes in the bin and word gets around.`});return}
-    if(it.p<=wtp||(it.p<=wtp*1.3&&(it.p<1||priceRound(wtp)>=it.p))){sellItem(it,it.p);say({who,bub:"+"+fmt(it.p),bc:"good",card:mini,html:`buys <b>${c.name}</b>${it.p<v*.8?" and can't believe the price":""}. <span class="tag">+${fmt(it.p)}</span>`})}
+    if(it.fake&&it.p<=wtp*1.3&&rnd()<.5){S.inv=S.inv.filter(i=>i!==it);S.xp=Math.max(0,S.xp-8);snd("no");say({who,bub:tr`It's fake!`,bc:"bad",card:mini,html:tr`holds <b>${c.name}</b> up to the light. <b>"This is a counterfeit."</b> It goes in the bin and word gets around.`});return}
+    if(it.p<=wtp||(it.p<=wtp*1.3&&(it.p<1||priceRound(wtp)>=it.p))){sellItem(it,it.p);say({who,bub:"+"+fmt(it.p),bc:"good",card:mini,html:tr`buys <b>${c.name}</b>`+(it.p<v*.8?tr` and can't believe the price`:"")+`. <span class="tag">+${fmt(it.p)}</span>`})}
     else if(it.p<=wtp*1.3){const off=Math.max(.05,priceRound(wtp));
-      const a=await ask({who,bub:"Take "+fmt(off)+"?",card:mini,html:`wants <b>${c.name}</b> but ${fmt(it.p)} is a stretch. <b>"Would you take ${fmt(off)}?"</b><div class="sub">Market ${fmt(v)}</div>`,btns:[["Take "+fmt(off),"y","",""],["Hold firm","n","ghost",""]],auto:off>=v*.92?"y":"n"});
+      const a=await ask({who,bub:tr`Take ${fmt(off)}?`,card:mini,html:tr`wants <b>${c.name}</b> but ${fmt(it.p)} is a stretch. <b>"Would you take ${fmt(off)}?"</b><div class="sub">Market ${fmt(v)}</div>`,btns:[[tr`Take ${fmt(off)}`,"y","",""],[tr`Hold firm`,"n","ghost",""]],auto:off>=v*.92?"y":"n"});
       if(!S.inv.includes(it))return;
-      if(a==="y"){sellItem(it,off);say({who,bub:"Deal!",bc:"good",html:`shakes on it. <span class="tag">+${fmt(off)}</span>`})}
-      else if(rnd()<.3){sellItem(it,it.p);say({who,bub:"Fine…",bc:"good",html:`sighs and pays full price. <span class="tag">+${fmt(it.p)}</span>`})}
-      else say({who,bub:"No thanks",bc:"bad",html:"puts it back and walks."})}
-    else say({who,bub:"Too steep!",bc:"bad",card:mini,html:`checks the sticker on <b>${c.name}</b> and laughs. <span class="sub">${fmt(it.p)} against a ${fmt(v)} market.</span>`});
+      if(a==="y"){sellItem(it,off);say({who,bub:tr`Deal!`,bc:"good",html:tr`shakes on it. <span class="tag">+${fmt(off)}</span>`})}
+      else if(rnd()<.3){sellItem(it,it.p);say({who,bub:tr`Fine…`,bc:"good",html:tr`sighs and pays full price. <span class="tag">+${fmt(it.p)}</span>`})}
+      else say({who,bub:tr`No thanks`,bc:"bad",html:tr`puts it back and walks.`})}
+    else say({who,bub:tr`Too steep!`,bc:"bad",card:mini,html:tr`checks the sticker on <b>${c.name}</b> and laughs. <span class="sub">${fmt(it.p)} against a ${fmt(v)} market.</span>`});
     return bulkGrab(who)}
-  if(x<.82){const av=unlocked().filter(s=>S.sell[s.k]&&S.packs[s.k]>0);if(!av.length)return say({who,bub:"No packs?",bc:"bad",html:"wanted sealed packs. You had none on the counter."});
+  if(x<.82){const av=unlocked().filter(s=>S.sell[s.k]&&S.packs[s.k]>0);if(!av.length)return say({who,bub:tr`No packs?`,bc:"bad",html:tr`wanted sealed packs. You had none on the counter.`});
     const hs=av.find(hype),s=hs&&rnd()<.75?hs:pick(av),n=Math.min(S.packs[s.k],1+Math.floor(rnd(3))),t=n*retail(s);S.packs[s.k]-=n;money(t);D.pack+=t;D.packN+=n;gainXp(n*.6);snd("cash");
-    return say({who,bub:"+"+fmt(t),bc:"good",html:`buys ${n} ${s.n} pack${n>1?"s":""}. <span class="tag">+${fmt(t)}</span>`})}
+    return say({who,bub:"+"+fmt(t),bc:"good",html:tr`buys ${n} ${s.n} ${plw(n,"pack")}. <span class="tag">+${fmt(t)}</span>`})}
   const fake=rnd()<BAL.fake,s=rnd()<.12?SETBY.op:pick(unlocked()),y=rnd(),c=pick(BYSET[s.k].filter(c=>c.r===(fake?(y<.7?"H":"S"):y<.72?"R":y<.96?"H":"S"))),cond=Math.round(fake?rnd(7,10):rnd(3,10)),it={k:c.k,cond},v=val(it),askP=Math.max(.25,priceRound(v*(fake?rnd(.3,.62):rnd(.4,.92))));
-  if(S.cash<askP)return say({who,bub:"Can't pay?",bc:"bad",html:`wanted to sell you a ${c.name}. You couldn't cover ${fmt(askP)}.`});
-  const tell=fake&&rnd()<Math.min(.95,.12+.2*S.upg.loupe+(S.staff.grader?.5:0)),card=cardH(c,it),buyB=["Buy for "+fmt(askP),"y","",""],passB=["Pass","n","ghost","You passed."];
-  let a=await ask({who,bub:"Selling!",card,html:`slides a <b>${c.name}</b> across the counter. <b>"${fmt(askP)} and it's yours."</b><div class="sub">Looks ${brk(cond)} · market ${fmt(v)} · ${s.n}</div>${tell?`<div><b>Something's off:</b> the print dots look wrong under your loupe.</div>`:""}`,btns:S.grades>0?[buyB,["Inspect","i","ghost",""],passB]:[buyB,passB],auto:tell||askP>v*.6?"n":"y"});
-  if(a==="i"){S.grades--;if(fake){st("fake");save();return say({who,bub:"Uh…",bc:"bad",html:`snatches the card back when a proper look shows a <b>counterfeit</b>, and leaves in a hurry.`})}
-    a=await ask({who,card,html:`It checks out as genuine. Still ${fmt(askP)}.`,btns:[buyB,passB]})}
+  if(S.cash<askP)return say({who,bub:tr`Can't pay?`,bc:"bad",html:tr`wanted to sell you a ${c.name}. You couldn't cover ${fmt(askP)}.`});
+  const tell=fake&&rnd()<Math.min(.95,.12+.2*S.upg.loupe+(S.staff.grader?.5:0)),card=cardH(c,it),buyB=[tr`Buy for ${fmt(askP)}`,"y","",""],passB=[tr`Pass`,"n","ghost",tr`You passed.`];
+  let a=await ask({who,bub:tr`Selling!`,card,html:tr`slides a <b>${c.name}</b> across the counter. <b>"${fmt(askP)} and it's yours."</b><div class="sub">Looks ${brk(cond)} · market ${fmt(v)} · ${s.n}</div>`+(tell?tr`<div><b>Something's off:</b> the print dots look wrong under your loupe.</div>`:""),btns:S.grades>0?[buyB,[tr`Inspect`,"i","ghost",""],passB]:[buyB,passB],auto:tell||askP>v*.6?"n":"y"});
+  if(a==="i"){S.grades--;if(fake){st("fake");save();return say({who,bub:tr`Uh…`,bc:"bad",html:tr`snatches the card back when a proper look shows a <b>counterfeit</b>, and leaves in a hurry.`})}
+    a=await ask({who,card,html:tr`It checks out as genuine. Still ${fmt(askP)}.`,btns:[buyB,passB]})}
   if(a==="n"&&tell)st("fake");
-  if(a==="y"&&S.cash>=askP){money(-askP);D.spent+=askP;const[ni]=addItem(c.k,cond);if(fake)ni.fake=1;say({who,bub:"Thanks!",bc:"good",html:`takes the cash. ${c.name} is in your backroom. <span class="tag hot">-${fmt(askP)}</span>`})}}
+  if(a==="y"&&S.cash>=askP){money(-askP);D.spent+=askP;const[ni]=addItem(c.k,cond);if(fake)ni.fake=1;say({who,bub:tr`Thanks!`,bc:"good",html:tr`takes the cash. ${c.name} is in your backroom. <span class="tag hot">-${fmt(askP)}</span>`})}}
 async function lifter(){const cs=inSt("case");if(!cs.length)return;const who=pick(NAMES),thief=rnd()<.75;
-  const a=await ask({who,bub:"…",html:`has been hovering by the case in a very big coat for ten minutes.`,btns:[["Confront","y","",""],["Let it go","n","ghost",""]],auto:"y"});
-  if(a==="y"){if(thief){gainXp(3);say({who,bub:"!!",bc:"bad",html:`drops a card back on the counter and bolts. Nothing lost.`})}else{S.xp=Math.max(0,S.xp-6);say({who,bub:"Rude!",bc:"bad",html:`was only deciding what to buy, and leaves offended. That costs you some goodwill.`})}}
-  else if(thief){const it=pick(cs);S.inv=S.inv.filter(i=>i!==it);D.stolen+=val(it);snd("no");say({who,html:`slips out. Later you notice <b>${CARDS[it.k].name}</b> is missing from the case. <span class="tag hot">-${fmt(val(it))}</span>`})}
-  else say({who,html:`eventually buys nothing and leaves.`})}
+  const a=await ask({who,bub:"…",html:tr`has been hovering by the case in a very big coat for ten minutes.`,btns:[[tr`Confront`,"y","",""],[tr`Let it go`,"n","ghost",""]],auto:"y"});
+  if(a==="y"){if(thief){gainXp(3);say({who,bub:"!!",bc:"bad",html:tr`drops a card back on the counter and bolts. Nothing lost.`})}else{S.xp=Math.max(0,S.xp-6);say({who,bub:tr`Rude!`,bc:"bad",html:tr`was only deciding what to buy, and leaves offended. That costs you some goodwill.`})}}
+  else if(thief){const it=pick(cs);S.inv=S.inv.filter(i=>i!==it);D.stolen+=val(it);snd("no");say({who,html:tr`slips out. Later you notice <b>${CARDS[it.k].name}</b> is missing from the case. <span class="tag hot">-${fmt(val(it))}</span>`})}
+  else say({who,html:tr`eventually buys nothing and leaves.`})}
 function bulkGrab(who){const bk=inSt("bulk");if(!bk.length||rnd()>.45)return;const n=Math.min(bk.length,1+Math.floor(rnd(4)));let t=0;
   for(let i=0;i<n;i++){const it=pick(inSt("bulk"));t+=Math.max(.05,val(it)*.6);S.inv=S.inv.filter(x=>x!==it)}
-  t=Math.round(t*100)/100;money(t);D.bulk+=t;D.bulkN+=n;gainXp(n*.3);say({who,bub:"+"+fmt(t),bc:"good",html:`digs ${n} card${n>1?"s":""} out of the bulk bin. <span class="tag">+${fmt(t)}</span>`})}
+  t=Math.round(t*100)/100;money(t);D.bulk+=t;D.bulkN+=n;gainXp(n*.3);say({who,bub:"+"+fmt(t),bc:"good",html:tr`digs ${plu(n,"card")} out of the bulk bin. <span class="tag">+${fmt(t)}</span>`})}
 let duelS=null;
 function duel(who,T){return new Promise(res=>{const hand=S.inv.filter(i=>i.st==="case"||i.st==="box").sort((a,b)=>CARDS[b.k].pow-CARDS[a.k].pow).slice(0,4).map(i=>CARDS[i.k]),pool=unlocked().flatMap(s=>BYSET[s.k]);
   duelS={who,res,hand,opp:[...{locals:"UUR",champ:"RRH",regional:"RHS"}[T.k]].map(r=>pick(pool.filter(c=>c.r===r))),rd:0,sc:[0,0],last:null};renderDuel()})}
 function renderDuel(){const d=duelS,over=d.sc[0]>=2||d.sc[1]>=2||d.rd>=3,o=d.opp[Math.min(d.rd,2)],L=d.last;
-  sheet(`<h2>Exhibition match</h2><p class="sub">Best of three. Higher power takes the round, with a little luck on top. Ember › Grove › Volt › Tide › Shade › Ember: beating their type is worth +50.</p>
-  <div class="duel-bar"><div class="duel-side"><small>House Deck</small><b>${d.sc[0]}</b></div><div class="duel-vs">VS</div><div class="duel-side r"><small>${d.who}</small><b>${d.sc[1]}</b></div></div>
-  ${L?`<div class="duel-round ${L.w?"win":"loss"}"><div class="row"><div style="width:28%">${cardH(L.m)}</div><div class="grow" style="text-align:center"><div class="num" style="font-size:21px;letter-spacing:-.5px">${L.mp} : ${L.op}</div><b class="${L.w?"up":"down"}">${L.w?"Round to you":"Round to "+d.who}</b></div><div style="width:28%">${cardH(L.o)}</div></div></div>`:""}
-  ${over?`<div class="panel" style="align-items:center;text-align:center"><h2>${d.sc[0]>d.sc[1]?"The house deck wins!":"Beaten fair and square"}</h2></div><button class="btn big" data-a="duelend">Back to the shop</button>`:
-   `<h3>${d.who} plays</h3><div class="duel-opp"><div class="row"><div style="width:34%">${cardH(o)}</div><div class="grow sub"><b style="color:var(--paper);font-size:15px">${o.name}</b><br><span class="num">Power ${o.pow}</span> · <span class="dot" style="--h:${o.el.h}"></span>${o.el.n}<br>${o.el.n} beats ${ELS.find(e=>e.k===BEATS[o.el.k]).n}</div></div></div><h3>Pick your card</h3><div class="grid four">${d.hand.map((c,i)=>c?`<button class="cell" data-a="duelpick" data-i="${i}">${cardH(c)}<span class="cap">${c.pow}${BEATS[c.el.k]===o.el.k?'<span class="adv-pill">+50</span>':""}</span></button>`:`<div class="cell"><span class="card blank"><span class="in">–</span></span></div>`).join("")}</div>`}`)}
+  sheet(`<h2>${tr`Exhibition match`}</h2><p class="sub">${tr`Best of three. Higher power takes the round, with a little luck on top. Ember › Grove › Volt › Tide › Shade › Ember: beating their type is worth +50.`}</p>
+  <div class="duel-bar"><div class="duel-side"><small>${tr`House Deck`}</small><b>${d.sc[0]}</b></div><div class="duel-vs">VS</div><div class="duel-side r"><small>${d.who}</small><b>${d.sc[1]}</b></div></div>
+  ${L?`<div class="duel-round ${L.w?"win":"loss"}"><div class="row"><div style="width:28%">${cardH(L.m)}</div><div class="grow" style="text-align:center"><div class="num" style="font-size:21px;letter-spacing:-.5px">${L.mp} : ${L.op}</div><b class="${L.w?"up":"down"}">${L.w?tr`Round to you`:tr`Round to ${d.who}`}</b></div><div style="width:28%">${cardH(L.o)}</div></div></div>`:""}
+  ${over?`<div class="panel" style="align-items:center;text-align:center"><h2>${d.sc[0]>d.sc[1]?tr`The house deck wins!`:tr`Beaten fair and square`}</h2></div><button class="btn big" data-a="duelend">${tr`Back to the shop`}</button>`:
+   `<h3>${tr`${d.who} plays`}</h3><div class="duel-opp"><div class="row"><div style="width:34%">${cardH(o)}</div><div class="grow sub"><b style="color:var(--paper);font-size:15px">${o.name}</b><br><span class="num">${tr`Power ${o.pow}`}</span> · <span class="dot" style="--h:${o.el.h}"></span>${tx(o.el.n)}<br>${tr`${tx(o.el.n)} beats ${tx(ELS.find(e=>e.k===BEATS[o.el.k]).n)}`}</div></div></div><h3>${tr`Pick your card`}</h3><div class="grid four">${d.hand.map((c,i)=>c?`<button class="cell" data-a="duelpick" data-i="${i}">${cardH(c)}<span class="cap">${c.pow}${BEATS[c.el.k]===o.el.k?'<span class="adv-pill">+50</span>':""}</span></button>`:`<div class="cell"><span class="card blank"><span class="in">–</span></span></div>`).join("")}</div>`}`)}
 A.duelpick=x=>{const d=duelS;if(!d)return;const m=d.hand[+x.i],o=d.opp[d.rd];if(!m||!o)return;d.hand[+x.i]=null;
   const mp=Math.round(m.pow+(BEATS[m.el.k]===o.el.k?50:0)+rnd(40)),op=Math.round(o.pow+(BEATS[o.el.k]===m.el.k?50:0)+rnd(40)),w=mp>=op;d.sc[w?0:1]++;d.rd++;d.last={m,o,mp,op,w};snd(w?"rare":"no");renderDuel()};
 A.duelend=()=>{const d=duelS;if(!d)return;duelS=null;$("#sheet").classList.remove("on");$("#sheet").innerHTML="";d.res(d.sc[0]>d.sc[1])};
 async function tourney(){const T=TIERS.find(t=>t.k===S.tour.t),el=ELS.find(e=>e.k===S.tour.el),pl=NAMES.slice().sort(()=>rnd()-.5).slice(0,4),inc=T.players*T.fee;
-  say({html:`<b>${T.n}</b> kicks off. ${T.players} players, ${el.n} format, tables full.`});await sleep(900);
+  say({html:tr`<b>${tx(T.n)}</b> kicks off. ${T.players} players, ${tx(el.n)} format, tables full.`});await sleep(900);
   const w1=pick([pl[0],pl[1]]),w2=pick([pl[2],pl[3]]),ch=pick([w1,w2]);
   say({html:`<div class="bracket">SEMI 1 &nbsp;${pl[0]} vs ${pl[1]} → <b>${w1}</b><br>SEMI 2 &nbsp;${pl[2]} vs ${pl[3]} → <b>${w2}</b><br>FINAL &nbsp;&nbsp;${w1} vs ${w2} → <b>${ch}</b></div>`});await sleep(1100);
   money(inc);D.tour+=inc;gainXp(T.xp);snd("holo");if(T.k==="champ")st("champ");
-  say({who:ch,bub:"Champion!",bc:"good",html:`takes the trophy and ${S.tour.n} prize packs. Entry fees are in the till. <span class="tag">+${fmt(inc)}</span>`});await sleep(700);
-  if(S.inv.filter(i=>i.st==="case"||i.st==="box").length>=3){const b=Math.round(inc*.3),a=await ask({who:ch,bub:"Play me!",html:`challenges the house deck to an exhibition match. Win and the crowd tips in ${fmt(b)}.`,btns:[["Play","y","",""],["Skip","n","ghost","You wave it off."]]});
-    if(a==="y"){if(await duel(ch,T)){money(b);D.tour+=b;gainXp(15);st("duel");snd("holo");say({html:`The house deck wins and the room erupts. <span class="tag">+${fmt(b)}</span>`})}else say({html:"The champion takes the exhibition too. Good show anyway."})}}
+  say({who:ch,bub:"Champion!",bc:"good",html:tr`takes the trophy and ${S.tour.n} prize packs. Entry fees are in the till. <span class="tag">+${fmt(inc)}</span>`});await sleep(700);
+  if(S.inv.filter(i=>i.st==="case"||i.st==="box").length>=3){const b=Math.round(inc*.3),a=await ask({who:ch,bub:tr`Play me!`,html:tr`challenges the house deck to an exhibition match. Win and the crowd tips in ${fmt(b)}.`,btns:[[tr`Play`,"y","",""],[tr`Skip`,"n","ghost",tr`You wave it off.`]]});
+    if(a==="y"){if(await duel(ch,T)){money(b);D.tour+=b;gainXp(15);st("duel");snd("holo");say({html:tr`The house deck wins and the room erupts. <span class="tag">+${fmt(b)}</span>`})}else say({html:tr`The champion takes the exhibition too. Good show anyway.`})}}
   return el.k}
 A.open=async()=>{if(running)return;running=true;feed=[];D={single:0,singleN:0,pack:0,packN:0,bulk:0,bulkN:0,tour:0,spent:0,stolen:0,start:S.cash};const n=custCount();let focus=null;render();
-  say({html:"You flip the sign to OPEN."+(S.wx?` ${S.wx.n}. ${S.wx.d}`:"")+(relDay()?` It's release day for ${relDay().n} and there's a queue outside.`:"")});
+  say({html:tr`You flip the sign to OPEN.`+(S.wx?` ${tx(S.wx.n)}. ${tx(S.wx.d)}`:"")+(relDay()?tr` It's release day for ${relDay().n} and there's a queue outside.`:"")});
   if(S.tour)focus=await tourney();
   const lift=rnd()<THEFT[loc().k]?Math.floor(rnd(n)):-1;
   for(let i=0;i<n;i++){await sleep(S.staff.clerk?330:720);if(i===lift)await lifter();else await customer(focus)}
   await sleep(600);running=false;sceneCust(null);const r=rent(),w=wages();money(-r-w);S.tour=null;S.st.bestDay=Math.max(S.st.bestDay||0,D.singleN);save();
   const net=S.cash-D.start;
-  say({html:`<h3>Day ${S.day} takings</h3><div class="kv"><span>Singles sold (${D.singleN})</span><b class="num">${fmt(D.single)}</b></div><div class="kv"><span>Sealed packs (${D.packN})</span><b class="num">${fmt(D.pack)}</b></div><div class="kv"><span>Bulk bin (${D.bulkN})</span><b class="num">${fmt(D.bulk)}</b></div>${D.tour?`<div class="kv"><span>Tournament</span><b class="num">${fmt(D.tour)}</b></div>`:""}${D.spent?`<div class="kv"><span>Cards bought</span><b class="num down">-${fmt(D.spent)}</b></div>`:""}${D.stolen?`<div class="kv"><span>Stolen stock</span><b class="num down">${fmt(D.stolen)} gone</b></div>`:""}<div class="kv"><span>Rent</span><b class="num down">-${fmt(r)}</b></div>${w?`<div class="kv"><span>Wages</span><b class="num down">-${fmt(w)}</b></div>`:""}<div class="kv"><span><b>Net</b></span><b class="num ${net>=0?"up":"down"}">${net>=0?"+":""}${fmt(net)}</b></div><button class="btn big" data-a="next" style="margin-top:10px">Start day ${S.day+1}</button>`})};
+  say({html:`<h3>${tr`Day ${S.day} takings`}</h3><div class="kv"><span>${tr`Singles sold (${D.singleN})`}</span><b class="num">${fmt(D.single)}</b></div><div class="kv"><span>${tr`Sealed packs (${D.packN})`}</span><b class="num">${fmt(D.pack)}</b></div><div class="kv"><span>${tr`Bulk bin (${D.bulkN})`}</span><b class="num">${fmt(D.bulk)}</b></div>${D.tour?`<div class="kv"><span>${tr`Tournament`}</span><b class="num">${fmt(D.tour)}</b></div>`:""}${D.spent?`<div class="kv"><span>${tr`Cards bought`}</span><b class="num down">-${fmt(D.spent)}</b></div>`:""}${D.stolen?`<div class="kv"><span>${tr`Stolen stock`}</span><b class="num down">${tr`${fmt(D.stolen)} gone`}</b></div>`:""}<div class="kv"><span>${tr`Rent`}</span><b class="num down">-${fmt(r)}</b></div>${w?`<div class="kv"><span>${tr`Wages`}</span><b class="num down">-${fmt(w)}</b></div>`:""}<div class="kv"><span><b>${tr`Net`}</b></span><b class="num ${net>=0?"up":"down"}">${net>=0?"+":""}${fmt(net)}</b></div><button class="btn big" data-a="next" style="margin-top:10px">${tr`Start day ${S.day+1}`}</button>`})};
 A.next=()=>{if(running)return;S.day++;feed=[];D=null;S.morn=[];S.mktP={...S.mkt};S.demP={...S.dem};
   ELS.forEach(e=>{const d=Math.pow(S.dem[e.k]*Math.exp((rnd()-.5)*.5),.88);S.dem[e.k]=Math.min(1.7,Math.max(.5,d))});
   for(const k in CARDS){let m=(S.mkt[k]||1)*Math.exp((rnd()-.5)*.14);m=Math.pow(m,.96);S.mkt[k]=Math.min(2.6,Math.max(.45,m))}
   const pool=unlocked().flatMap(s=>BYSET[s.k]).filter(c=>"RHS".includes(c.r)),c=pick(pool),up=rnd()<.6,f=up?rnd(1.3,1.7):rnd(.6,.8);
   S.mkt[c.k]=Math.min(2.6,Math.max(.45,(S.mkt[c.k]||1)*f));S.news={k:c.k,up,pct:Math.round(Math.abs(f-1)*100)};
   S.wx=rnd()<.5?null:pick(WX);
-  const rs=relDay();if(rs){BYSET[rs.k].forEach(c=>S.mkt[c.k]=Math.min(2.6,(S.mkt[c.k]||1)*1.2));S.morn.push(`<b>${rs.n}</b> is out today. Expect a queue, hype prices on sealed, and a 20-pack daily allocation.`)}
+  const rs=relDay();if(rs){BYSET[rs.k].forEach(c=>S.mkt[c.k]=Math.min(2.6,(S.mkt[c.k]||1)*1.2));S.morn.push(tr`<b>${rs.n}</b> is out today. Expect a queue, hype prices on sealed, and a 20-pack daily allocation.`)}
   S.inv.filter(i=>i.st==="auc").forEach(it=>{if(--it.ad>0)return;S.inv=S.inv.filter(i=>i!==it);const c=CARDS[it.k],v=val(it);
-    if(it.fake){S.morn.push(`The auction house pulled <b>${c.name}</b>: it was a counterfeit.`);return}
-    const p=Math.round(v*rnd(.6,1.35)*Math.pow(S.dem[c.el.k],.5)*(it.g?1.1:1)*85)/100;money(p);st("auc");S.morn.push(`Auction closed: <b>${c.name}</b> paid out <b class="${p>=v?"up":"down"}">${fmt(p)}</b> after fees, against a ${fmt(v)} market.`)});
-  S.wants=S.wants.filter(w=>{if(--w.left>0)return true;S.morn.push(`${w.who} gave up waiting for ${CARDS[w.k].name}.`);return false});
-  if(S.wants.length<2&&rnd()<.5){const wc=pick((rnd()<.12?BYSET.op:pool).filter(c=>"RH".includes(c.r)));if(wc&&!S.wants.some(w=>w.k===wc.k)){const who=pick(NAMES);S.wants.push({who,k:wc.k,left:4+Math.floor(rnd(3))});S.morn.push(`${who} is hunting a <b>${wc.name}</b> and will pay well over market.`)}}
+    if(it.fake){S.morn.push(tr`The auction house pulled <b>${c.name}</b>: it was a counterfeit.`);return}
+    const p=Math.round(v*rnd(.6,1.35)*Math.pow(S.dem[c.el.k],.5)*(it.g?1.1:1)*85)/100;money(p);st("auc");S.morn.push(tr`Auction closed: <b>${c.name}</b> paid out <b class="${p>=v?"up":"down"}">${fmt(p)}</b> after fees, against a ${fmt(v)} market.`)});
+  S.wants=S.wants.filter(w=>{if(--w.left>0)return true;S.morn.push(tr`${w.who} gave up waiting for ${CARDS[w.k].name}.`);return false});
+  if(S.wants.length<2&&rnd()<.5){const wc=pick((rnd()<.12?BYSET.op:pool).filter(c=>"RH".includes(c.r)));if(wc&&!S.wants.some(w=>w.k===wc.k)){const who=pick(NAMES);S.wants.push({who,k:wc.k,left:4+Math.floor(rnd(3))});S.morn.push(tr`${who} is hunting a <b>${wc.name}</b> and will pay well over market.`)}}
   S.grades=gradeCap();S.deals=[genDeal(),genDeal(),genDeal()];
   if(S.staff.buyer){const d=genDeal();d.ask=Math.max(4,priceRound(d.ask*.85));d.title="Scout's find: "+d.title;S.deals.push(d)}
-  if(S.cash<-100){S.cash=25;S.xp=0;S.morn.push("<b>You were over $100 in the red.</b> A regular quietly settled the tab and left you $25. Your reputation takes the hit: progress to the next level is back to zero.")}
-  else if(S.cash<8&&S.inv.length<3&&!unlocked().some(s=>S.packs[s.k])){money(40);S.morn.push("A regular spots you $40 to keep the lights on.")}
+  if(S.cash<-100){S.cash=25;S.xp=0;S.morn.push(tr`<b>You were over $100 in the red.</b> A regular quietly settled the tab and left you $25. Your reputation takes the hit: progress to the next level is back to zero.`)}
+  else if(S.cash<8&&S.inv.length<3&&!unlocked().some(s=>S.packs[s.k])){money(40);S.morn.push(tr`A regular spots you $40 to keep the lights on.`)}
   save();tab="counter";render()};
 
 /* ---------- boot ---------- */
 document.addEventListener("click",e=>{if(S&&!S.mute){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume()}catch(x){}}const b=e.target.closest("[data-a]");if(!b||b.disabled)return;if(b.dataset.a==="close"||e.target.id!=="sheet")A[b.dataset.a]&&A[b.dataset.a](b.dataset)});
 $("#sheet").addEventListener("click",e=>{if(e.target.id==="sheet"&&!$("#gr")&&!duelS)A.close()});
 setInterval(musicTick,120);
-function start(d){load(d);render();window.claude?.hot?.snapshot?.(()=>S)}
+function start(d){document.documentElement.lang=LANG;load(d);render();window.claude?.hot?.snapshot?.(()=>S)}
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 if("serviceWorker"in navigator&&location.protocol.startsWith("http"))addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
 </script>
